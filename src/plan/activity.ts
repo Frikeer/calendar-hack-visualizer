@@ -1,0 +1,64 @@
+export type ActivityType =
+  | 'rest'
+  | 'recovery'
+  | 'general-aerobic'
+  | 'medium-long'
+  | 'long'
+  | 'lactate-threshold'
+  | 'vo2max'
+  | 'marathon-pace'
+  | 'race'
+  | 'other'
+
+/** A distance range in km; a single distance has `min === max`. */
+export interface Range {
+  min: number
+  max: number
+}
+
+const MARATHON_KM = 42.2
+
+// Checked in order; the first matching prefix wins.
+const TYPE_PATTERNS: [RegExp, ActivityType][] = [
+  [/^rest\b/i, 'rest'],
+  [/^recovery\b/i, 'recovery'],
+  [/^gen-aerobic\b/i, 'general-aerobic'],
+  [/^med-long\b/i, 'medium-long'],
+  [/^long run\b/i, 'long'],
+  [/^lt\b/i, 'lactate-threshold'],
+  [/^vo[₂2]max\b/i, 'vo2max'],
+  [/^marathon-pace\b|^dress rehearsal\b/i, 'marathon-pace'],
+  [/\brace\b|\bmarathon$/i, 'race'],
+]
+
+export function classifyActivity(title: string): ActivityType {
+  return TYPE_PATTERNS.find(([pattern]) => pattern.test(title))?.[1] ?? 'other'
+}
+
+const NUMBER = String.raw`(\d+(?:\.\d+)?)`
+const DISTANCE = new RegExp(String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?\s*km\b`, 'i')
+const TOTAL_DISTANCE = new RegExp(String.raw`\(total\s+${DISTANCE.source}\)`, 'i')
+
+/** Range from a regex match where group 1 is the min and the optional group 2 the max. */
+function toRange(match: RegExpExecArray): Range {
+  const min = Number(match[1])
+  return { min, max: match[2] ? Number(match[2]) : min }
+}
+
+/**
+ * Total distance of an activity, read from its title.
+ * The total appears first (`LT 13-14 km with …`), unless given explicitly as `(total a-b km)`.
+ */
+export function parseDistance(title: string): Range | undefined {
+  const match = TOTAL_DISTANCE.exec(title) ?? DISTANCE.exec(title)
+  if (match) return toRange(match)
+  if (classifyActivity(title) === 'rest') return { min: 0, max: 0 }
+  if (/\bmarathon$/i.test(title)) return { min: MARATHON_KM, max: MARATHON_KM }
+  return undefined
+}
+
+/** Planned weekly volume from a week title such as `Training Week 2 Distance: 49.9-57.9 km`. */
+export function parseWeekDistance(title: string): Range | undefined {
+  const match = new RegExp(String.raw`distance:\s*${DISTANCE.source}`, 'i').exec(title)
+  return match ? toRange(match) : undefined
+}

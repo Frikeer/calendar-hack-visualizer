@@ -1,3 +1,5 @@
+import { addDays } from '../dates'
+
 /** A VEVENT as read from an iCal file. Dates are ISO `YYYY-MM-DD` strings; `end` is exclusive. */
 export interface RawEvent {
   uid: string
@@ -21,12 +23,6 @@ function parseDate(value: string): string {
   const m = /^(\d{4})(\d{2})(\d{2})/.exec(value)
   if (!m) throw new Error(`Invalid date: ${value}`)
   return `${m[1]}-${m[2]}-${m[3]}`
-}
-
-function addDays(isoDate: string, days: number): string {
-  const d = new Date(`${isoDate}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
 }
 
 export function parseIcs(text: string): RawEvent[] {
