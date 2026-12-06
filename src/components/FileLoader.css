@@ -1,0 +1,23 @@
+.file-loader {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.file-loader.dragging {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.file-loader p {
+  margin: 0 0 16px;
+}
+
+.file-loader-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}

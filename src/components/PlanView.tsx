@@ -1,0 +1,81 @@
+import type { CSSProperties } from 'react'
+import { addDays } from '../dates'
+import { formatDate, formatKm, formatWeekday } from '../format'
+import type { Activity, Plan, Week } from '../plan/model'
+import { ACTIVITY_TYPES } from './activityTypes'
+import './PlanView.css'
+
+export function PlanView({ plan }: { plan: Plan }) {
+  const firstStart = plan.weeks[0].start
+  const weekdays = Array.from({ length: 7 }, (_, i) => formatWeekday(addDays(firstStart, i)))
+
+  return (
+    <section>
+      <Legend />
+      <div className="plan-scroll">
+        <table className="plan">
+          <thead>
+            <tr>
+              <th>Week</th>
+              {weekdays.map((day) => (
+                <th key={day}>{day}</th>
+              ))}
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.weeks.map((week) => (
+              <WeekRow key={week.start} week={week} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function WeekRow({ week }: { week: Week }) {
+  return (
+    <tr>
+      <th scope="row" className="week-label">
+        <div>{week.label}</div>
+        <div className="muted">{formatDate(week.start)}</div>
+      </th>
+      {week.days.map((activity, i) => (
+        <td key={i}>
+          {activity ? <ActivityCell activity={activity} /> : <span className="muted">{formatDate(addDays(week.start, i))}</span>}
+        </td>
+      ))}
+      <td className="week-total">
+        <div>{formatKm(week.totalKm)}</div>
+        {week.plannedKm && <div className="muted">plan {formatKm(week.plannedKm)}</div>}
+      </td>
+    </tr>
+  )
+}
+
+function ActivityCell({ activity }: { activity: Activity }) {
+  const { label, color } = ACTIVITY_TYPES[activity.type]
+  return (
+    <div className="activity" style={{ '--type-color': color } as CSSProperties} title={`${label}: ${activity.title}`}>
+      <div className="activity-date muted">{formatDate(activity.date)}</div>
+      <div className="activity-title">{activity.title}</div>
+      {activity.distanceKm && activity.distanceKm.max > 0 && (
+        <div className="activity-distance">{formatKm(activity.distanceKm)}</div>
+      )}
+    </div>
+  )
+}
+
+function Legend() {
+  return (
+    <ul className="legend">
+      {Object.entries(ACTIVITY_TYPES).map(([type, { label, color }]) => (
+        <li key={type}>
+          <span className="swatch" style={{ background: color }} />
+          {label}
+        </li>
+      ))}
+    </ul>
+  )
+}
