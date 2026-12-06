@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { classifyActivity, parseDistance, parseWeekDistance } from './activity'
+
+describe('classifyActivity', () => {
+  it.each([
+    ['Rest or cross-train', 'rest'],
+    ['Rest', 'rest'],
+    ['Recovery 6-8 km', 'recovery'],
+    ['Recovery + speed 6-8 km with 6 x 100 m strides', 'recovery'],
+    ['Gen-aerobic 13-16 km', 'general-aerobic'],
+    ['Med-long run 18-19 km', 'medium-long'],
+    ['Long run 31-34 km', 'long'],
+    ['LT 13-14 km with 20-25 minutes at LT pace', 'lactate-threshold'],
+    ['VO₂max 13-14 km with 5 x 1 km at 5K race pace; jog 50-90% interval', 'vo2max'],
+    ['Marathon-pace run 19-23 km with 13 km at marathon pace', 'marathon-pace'],
+    ['Dress rehearsal 8-10 km with 3 km at marathon pace', 'marathon-pace'],
+    ['8K-15K tune-up race (total 16-21 km)', 'race'],
+    ['Goal Marathon', 'race'],
+    ['Something new', 'other'],
+  ])('%s → %s', (title, type) => {
+    expect(classifyActivity(title)).toBe(type)
+  })
+})
+
+describe('parseDistance', () => {
+  it.each([
+    ['Recovery 6-8 km', { min: 6, max: 8 }],
+    ['LT 13-14 km with 20-25 minutes at LT pace', { min: 13, max: 14 }],
+    ['VO₂max 13-14 km with 5 x 1 km at 5K race pace', { min: 13, max: 14 }],
+    ['Marathon-pace run 27-29 km with 23 km at marathon pace', { min: 27, max: 29 }],
+    ['8K-15K tune-up race (total 16-21 km)', { min: 16, max: 21 }],
+    ['Easy 10 km', { min: 10, max: 10 }],
+    ['Easy 7.5 km', { min: 7.5, max: 7.5 }],
+    ['Rest or cross-train', { min: 0, max: 0 }],
+    ['Goal Marathon', { min: 42.2, max: 42.2 }],
+  ])('%s', (title, range) => {
+    expect(parseDistance(title)).toEqual(range)
+  })
+
+  it('returns undefined when there is no distance', () => {
+    expect(parseDistance('Something new')).toBeUndefined()
+  })
+})
+
+describe('parseWeekDistance', () => {
+  it('reads the planned range from week titles', () => {
+    expect(parseWeekDistance('Training Week 2 Distance: 49.9-57.9 km')).toEqual({ min: 49.9, max: 57.9 })
+    expect(parseWeekDistance('Final Training Week! Distance: 67.9-76.0 km')).toEqual({ min: 67.9, max: 76 })
+    expect(parseWeekDistance('Training Week 1')).toBeUndefined()
+  })
+})
