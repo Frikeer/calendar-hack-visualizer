@@ -1,0 +1,40 @@
+:root {
+  --text: #2b2833;
+  --text-muted: #6b6375;
+  --bg: #fff;
+  --surface: #f6f5f8;
+  --border: #e5e4e7;
+  --accent: #3b6cff;
+
+  font: 15px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #ecebef;
+    --text-muted: #a19cab;
+    --bg: #16151a;
+    --surface: #1f1e24;
+    --border: #2e2c35;
+    --accent: #7c9bff;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+#root {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+}
