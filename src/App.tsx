@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FileLoader } from './components/FileLoader'
 import { PlanView } from './components/PlanView'
+import { WeeklyVolumeChart } from './components/WeeklyVolumeChart'
 import { loadPlan } from './plan/load'
 import type { Plan } from './plan/model'
 
@@ -36,7 +37,14 @@ function App() {
         )}
       </header>
       {error && <p className="error">{error}</p>}
-      {loaded ? <PlanView plan={loaded.plan} /> : <FileLoader onLoad={handleLoad} />}
+      {loaded ? (
+        <>
+          <WeeklyVolumeChart plan={loaded.plan} />
+          <PlanView plan={loaded.plan} />
+        </>
+      ) : (
+        <FileLoader onLoad={handleLoad} />
+      )}
     </main>
   )
 }
