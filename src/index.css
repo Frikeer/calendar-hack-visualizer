@@ -5,6 +5,7 @@
   --surface: #f6f5f8;
   --border: #e5e4e7;
   --accent: #3b6cff;
+  --chart-range: #a9bcff;
 
   font: 15px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
@@ -20,6 +21,7 @@
     --surface: #1f1e24;
     --border: #2e2c35;
     --accent: #7c9bff;
+    --chart-range: #3a4a80;
   }
 }
 

@@ -1,0 +1,121 @@
+.volume-chart {
+  margin: 0 0 24px;
+}
+
+.volume-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.volume-chart-title {
+  font-weight: 600;
+}
+
+.volume-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.volume-chart-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key {
+  display: inline-block;
+}
+
+.key-planned {
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--chart-range);
+}
+
+.key-summed {
+  width: 10px;
+  height: 14px;
+  border-top: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  background: linear-gradient(var(--text), var(--text)) center / 2px 100% no-repeat;
+}
+
+.volume-chart-plot {
+  position: relative;
+}
+
+.volume-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.volume-chart .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.volume-chart .axis-label {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The SVG scales down with its container, so enlarge its text on narrow screens. */
+@media (max-width: 700px) {
+  .volume-chart .axis-label {
+    font-size: 20px;
+  }
+}
+
+.volume-chart .planned {
+  fill: var(--chart-range);
+}
+
+.volume-chart .summed line {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.volume-chart .week.active .planned {
+  fill: var(--accent);
+}
+
+.volume-chart .week.active .axis-label {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.volume-chart .hit {
+  fill: transparent;
+  outline: none;
+}
+
+.volume-chart .hit:focus-visible {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.volume-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}

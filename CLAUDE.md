@@ -16,6 +16,15 @@ Stack: Vite + React + TypeScript, Vitest for tests, oxlint for linting. There is
 - `npm test`: run all tests once
 - `npx vitest run src/path/to/file.test.ts`: run a single test file (add `-t "name"` to filter by test name)
 
+## Architecture
+
+Data flows one way: `.ics` text → `src/ics/parse.ts` (`parseIcs`, generic VEVENT parsing) → `src/plan/model.ts` (`buildPlan`, Calendar Hack–specific grouping into weeks) → React components in `src/components/`. `src/plan/load.ts` chains the two steps.
+
+- Dates are ISO `YYYY-MM-DD` strings throughout, never `Date` objects; use the UTC helpers in `src/dates.ts` so all-day dates don't shift with the time zone.
+- Distances are `{min, max}` ranges (`Range` in `src/plan/activity.ts`), because Calendar Hack gives ranges like `13-14 km`. Workout type and distance are both parsed from the activity title there.
+- Each workout type's display name and colour live in `src/components/activityTypes.ts`.
+- Component tests render with `react-dom/server`'s `renderToStaticMarkup` (no DOM test library) against `example/plan.ics`, imported with `?raw`.
+
 ## Calendar Hack `.ics` format
 
 - All events are all-day (`DTSTART;VALUE=DATE:YYYYMMDD`, with an exclusive `DTEND`).
