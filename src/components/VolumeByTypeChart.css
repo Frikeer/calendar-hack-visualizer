@@ -1,0 +1,16 @@
+/* Fade the other weeks so the hovered column stands out. */
+.column-chart:has(.week.active) .week:not(.active) .stack {
+  opacity: 0.4;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-total {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
+}

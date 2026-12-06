@@ -7,6 +7,17 @@
   --accent: #3b6cff;
   --chart-range: #a9bcff;
 
+  --type-recovery: #2a78d6;
+  --type-general-aerobic: #eb6834;
+  --type-medium-long: #1baf7a;
+  --type-long: #eda100;
+  --type-marathon-pace: #e87ba4;
+  --type-lactate-threshold: #008300;
+  --type-vo2max: #6250d6;
+  --type-race: #e34948;
+  --type-other: #8a8794;
+  --type-rest: #b4b1bb;
+
   font: 15px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
   color: var(--text);
@@ -22,6 +33,17 @@
     --border: #2e2c35;
     --accent: #7c9bff;
     --chart-range: #3a4a80;
+
+    --type-recovery: #3987e5;
+    --type-general-aerobic: #d95926;
+    --type-medium-long: #199e70;
+    --type-long: #c98500;
+    --type-marathon-pace: #d55181;
+    --type-lactate-threshold: #008300;
+    --type-vo2max: #9085e9;
+    --type-race: #e66767;
+    --type-other: #8a8794;
+    --type-rest: #5f5c66;
   }
 }
 

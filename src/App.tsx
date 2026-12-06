@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FileLoader } from './components/FileLoader'
 import { PlanView } from './components/PlanView'
+import { VolumeByTypeChart } from './components/VolumeByTypeChart'
 import { WeeklyVolumeChart } from './components/WeeklyVolumeChart'
 import { loadPlan } from './plan/load'
 import type { Plan } from './plan/model'
@@ -40,6 +41,7 @@ function App() {
       {loaded ? (
         <>
           <WeeklyVolumeChart plan={loaded.plan} />
+          <VolumeByTypeChart plan={loaded.plan} />
           <PlanView plan={loaded.plan} />
         </>
       ) : (
