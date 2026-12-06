@@ -96,22 +96,6 @@
   font-size: 0.8rem;
 }
 
-.day-volume {
-  display: flex;
-  align-items: flex-end;
-  height: 56px;
-  margin: 0 0 4px;
-  padding: 0 6px;
-  border-bottom: 1px solid var(--border);
-}
-
-.day-volume-bar {
-  width: 28px;
-  border-radius: 3px 3px 0 0;
-  /* Solid from the baseline up to the minimum, a lighter wash above it up to the maximum. */
-  background: linear-gradient(
-    to top,
-    var(--type-color) var(--min-share),
-    color-mix(in srgb, var(--type-color) 40%, transparent) var(--min-share)
-  );
+.week-volume-row td {
+  padding-top: 8px;
 }
