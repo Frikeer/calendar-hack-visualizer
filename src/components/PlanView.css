@@ -1,0 +1,92 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.plan-scroll {
+  overflow-x: auto;
+}
+
+.plan {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+  font-size: 0.8rem;
+}
+
+.plan thead th {
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 0 6px;
+}
+
+.plan thead th:first-child,
+.plan thead th:last-child {
+  width: 110px;
+}
+
+.plan td,
+.plan .week-label {
+  vertical-align: top;
+  text-align: left;
+  font-weight: normal;
+}
+
+.week-label div:first-child {
+  font-weight: 600;
+}
+
+.week-label,
+.week-total {
+  padding: 6px;
+}
+
+.week-total div:first-child {
+  font-weight: 600;
+}
+
+.plan td:not(.week-total) > .muted {
+  display: block;
+  padding: 6px;
+}
+
+.activity {
+  height: 100%;
+  padding: 6px;
+  border-left: 3px solid var(--type-color);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--type-color) 14%, transparent);
+}
+
+.activity-title {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-distance {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-muted);
+}
