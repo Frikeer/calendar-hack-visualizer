@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { formatKm } from '../format'
 import type { Week } from '../plan/model'
 import { midpoint } from '../plan/volume'
-import { ACTIVITY_TYPES } from './activityTypes'
+import { INTENSITIES } from './intensities'
 import './DailyVolumeLine.css'
 
 const DAYS = 7
@@ -61,12 +61,12 @@ export function DailyVolumeLine({ week, maxKm }: { week: Week; maxKm: number }) 
             <span
               key={p.day}
               className="daily-volume-dot"
-              title={`${ACTIVITY_TYPES[p.activity.type].label}: ${formatKm(p.range)}`}
+              title={`${INTENSITIES[p.activity.intensity].label}: ${formatKm(p.range)}`}
               style={
                 {
                   left: `${dayX(p.day)}%`,
                   top: `${dayY(midpoint(p.range))}%`,
-                  '--type-color': ACTIVITY_TYPES[p.activity.type].color,
+                  '--intensity-color': INTENSITIES[p.activity.intensity].color,
                 } as CSSProperties
               }
             />

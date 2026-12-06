@@ -11,7 +11,7 @@ describe('DailyVolumeLine', () => {
     const html = renderToStaticMarkup(<DailyVolumeLine week={weeks[1]} maxKm={40} />)
     expect(html.match(/<polyline/g)).toHaveLength(1)
     expect(html.match(/class="daily-volume-dot"/g)).toHaveLength(7)
-    expect(html).toContain('title="Lactate threshold: 13–14 km"')
+    expect(html).toContain('title="Threshold: 13–14 km"')
     expect(html).toContain('title="Rest: 0 km"')
   })
 

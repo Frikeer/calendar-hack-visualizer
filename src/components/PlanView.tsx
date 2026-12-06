@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { addDays } from '../dates'
 import { formatDate, formatKm, formatWeekday } from '../format'
 import type { Activity, Plan, Week } from '../plan/model'
-import { ACTIVITY_TYPES } from './activityTypes'
+import { INTENSITIES } from './intensities'
 import { DailyVolumeLine } from './DailyVolumeLine'
 import './PlanView.css'
 
@@ -68,9 +68,9 @@ function WeekRow({ week, maxDailyKm }: { week: Week; maxDailyKm: number }) {
 }
 
 function ActivityCell({ activity }: { activity: Activity }) {
-  const { label, color } = ACTIVITY_TYPES[activity.type]
+  const { label, color } = INTENSITIES[activity.intensity]
   return (
-    <div className="activity" style={{ '--type-color': color } as CSSProperties} title={`${label}: ${activity.title}`}>
+    <div className="activity" style={{ '--intensity-color': color } as CSSProperties} title={`${label}: ${activity.title}`}>
       <div className="activity-date muted">{formatDate(activity.date)}</div>
       <div className="activity-title">{activity.title}</div>
       {activity.distanceKm && activity.distanceKm.max > 0 && (
@@ -83,8 +83,8 @@ function ActivityCell({ activity }: { activity: Activity }) {
 function Legend() {
   return (
     <ul className="legend">
-      {Object.entries(ACTIVITY_TYPES).map(([type, { label, color }]) => (
-        <li key={type}>
+      {Object.entries(INTENSITIES).map(([intensity, { label, color }]) => (
+        <li key={intensity}>
           <span className="swatch" style={{ background: color }} />
           {label}
         </li>

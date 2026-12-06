@@ -34,6 +34,7 @@ describe('buildPlan', () => {
       date: '2027-01-25',
       title: 'LT 13-14 km with 20-25 minutes at LT pace',
       type: 'lactate-threshold',
+      intensity: 'threshold',
       distanceKm: { min: 13, max: 14 },
     })
   })

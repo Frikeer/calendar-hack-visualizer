@@ -1,39 +1,39 @@
 import { formatDate, formatKm } from '../format'
-import type { ActivityType, Range } from '../plan/activity'
+import type { Intensity, Range } from '../plan/activity'
 import type { Plan, Week } from '../plan/model'
-import { midpoint, volumeByType } from '../plan/volume'
-import { ACTIVITY_TYPE_ORDER, ACTIVITY_TYPES } from './activityTypes'
+import { midpoint, volumeByIntensity } from '../plan/volume'
+import { INTENSITIES, INTENSITY_ORDER } from './intensities'
 import { BAR_WIDTH, ColumnChart, type YScale } from './ColumnChart'
-import './VolumeByTypeChart.css'
+import './VolumeByIntensityChart.css'
 
 // Surface-coloured gap between stacked segments, and corner radius of the top segment.
 const GAP = 2
 const RADIUS = 4
 
-/** Types with distance in a week, in stacking order (bottom first). */
-function stackedVolume(week: Week): [ActivityType, Range][] {
-  const volume = volumeByType(week)
-  return ACTIVITY_TYPE_ORDER.flatMap((type) => (volume[type] ? [[type, volume[type]] as [ActivityType, Range]] : []))
+/** Intensities with distance in a week, in stacking order (bottom first). */
+function stackedVolume(week: Week): [Intensity, Range][] {
+  const volume = volumeByIntensity(week)
+  return INTENSITY_ORDER.flatMap((intensity) => (volume[intensity] ? [[intensity, volume[intensity]] as [Intensity, Range]] : []))
 }
 
 /**
- * Weekly distance split by workout type. Each segment is the midpoint of its type's km range,
+ * Weekly distance split by intensity. Each segment is the midpoint of its intensity's km range,
  * so the stack's height is the midpoint of the week's summed range.
  */
-export function VolumeByTypeChart({ plan }: { plan: Plan }) {
+export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
   const { weeks } = plan
-  const presentTypes = new Set(weeks.flatMap((w) => stackedVolume(w).map(([type]) => type)))
-  const legendTypes = ACTIVITY_TYPE_ORDER.filter((type) => presentTypes.has(type))
+  const presentIntensities = new Set(weeks.flatMap((w) => stackedVolume(w).map(([intensity]) => intensity)))
+  const legendIntensities = INTENSITY_ORDER.filter((intensity) => presentIntensities.has(intensity))
 
   return (
     <ColumnChart
-      title="Volume by workout type"
-      legend={legendTypes.map((type) => (
-        <span key={type}>
-          <span className="key" style={{ background: ACTIVITY_TYPES[type].color }} /> {ACTIVITY_TYPES[type].label}
+      title="Volume by intensity"
+      legend={legendIntensities.map((intensity) => (
+        <span key={intensity}>
+          <span className="key" style={{ background: INTENSITIES[intensity].color }} /> {INTENSITIES[intensity].label}
         </span>
       ))}
-      ariaLabel="Weekly volume in km per workout type"
+      ariaLabel="Weekly volume in km per intensity"
       weeks={weeks}
       maxKm={Math.max(...weeks.map((w) => midpoint(w.totalKm)))}
       renderColumn={(week, cx, y) => <Stack segments={stackedVolume(week)} cx={cx} y={y} />}
@@ -44,10 +44,10 @@ export function VolumeByTypeChart({ plan }: { plan: Plan }) {
           </div>
           {stackedVolume(week)
             .reverse()
-            .map(([type, range]) => (
-              <div key={type} className="tooltip-row">
-                <span className="key" style={{ background: ACTIVITY_TYPES[type].color }} />
-                <strong>{formatKm(range)}</strong> <span className="muted">{ACTIVITY_TYPES[type].label}</span>
+            .map(([intensity, range]) => (
+              <div key={intensity} className="tooltip-row">
+                <span className="key" style={{ background: INTENSITIES[intensity].color }} />
+                <strong>{formatKm(range)}</strong> <span className="muted">{INTENSITIES[intensity].label}</span>
               </div>
             ))}
           <div className="tooltip-total">
@@ -57,29 +57,29 @@ export function VolumeByTypeChart({ plan }: { plan: Plan }) {
       )}
       describe={(week) =>
         `${week.label}: ${stackedVolume(week)
-          .map(([type, range]) => `${ACTIVITY_TYPES[type].label} ${formatKm(range)}`)
+          .map(([intensity, range]) => `${INTENSITIES[intensity].label} ${formatKm(range)}`)
           .join(', ') || 'no running'}`
       }
     />
   )
 }
 
-function Stack({ segments, cx, y }: { segments: [ActivityType, Range][]; cx: number; y: YScale }) {
+function Stack({ segments, cx, y }: { segments: [Intensity, Range][]; cx: number; y: YScale }) {
   const left = cx - BAR_WIDTH / 2
   // Cumulative km at the top of each segment.
   const tops = segments.map((_, i) => segments.slice(0, i + 1).reduce((sum, [, range]) => sum + midpoint(range), 0))
   return (
     <g className="stack">
-      {segments.map(([type], i) => {
+      {segments.map(([intensity], i) => {
         const bottom = y(i === 0 ? 0 : tops[i - 1])
         const isTop = i === segments.length - 1
         const top = y(tops[i]) + (isTop ? 0 : GAP)
-        const fill = ACTIVITY_TYPES[type].color
+        const fill = INTENSITIES[intensity].color
         if (bottom - top <= 0) return null
         return isTop ? (
-          <path key={type} d={roundedTopRect(left, top, BAR_WIDTH, bottom - top, RADIUS)} style={{ fill }} />
+          <path key={intensity} d={roundedTopRect(left, top, BAR_WIDTH, bottom - top, RADIUS)} style={{ fill }} />
         ) : (
-          <rect key={type} x={left} y={top} width={BAR_WIDTH} height={bottom - top} style={{ fill }} />
+          <rect key={intensity} x={left} y={top} width={BAR_WIDTH} height={bottom - top} style={{ fill }} />
         )
       })}
     </g>
