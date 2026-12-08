@@ -64,3 +64,22 @@ export const savePaces = (paces: Paces) => saveRecord('paces', paces)
 
 export const loadLoadWeights = () => loadRecord('loadWeights', DEFAULT_LOAD_WEIGHTS, (weight) => weight >= 0)
 export const saveLoadWeights = (weights: LoadWeights) => saveRecord('loadWeights', weights)
+
+/** Which chart is shown at the top of the page. */
+export type ChartView = 'load' | 'intensity'
+
+export function loadChartView(): ChartView {
+  try {
+    return localStorage.getItem('chartView') === 'intensity' ? 'intensity' : 'load'
+  } catch {
+    return 'load'
+  }
+}
+
+export function saveChartView(view: ChartView): void {
+  try {
+    localStorage.setItem('chartView', view)
+  } catch {
+    // Storage unavailable; the choice then lasts for the session.
+  }
+}

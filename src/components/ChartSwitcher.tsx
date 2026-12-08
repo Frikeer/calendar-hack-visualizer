@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react'
+import type { ChartView } from '../settings'
+import './ChartSwitcher.css'
+
+const VIEWS: { view: ChartView; label: string }[] = [
+  { view: 'load', label: 'Load & distance' },
+  { view: 'intensity', label: 'Volume by intensity' },
+]
+
+interface Props {
+  view: ChartView
+  onChange: (view: ChartView) => void
+  children: ReactNode
+}
+
+/** A toggle choosing which of the weekly charts is shown, above that chart. */
+export function ChartSwitcher({ view, onChange, children }: Props) {
+  return (
+    <section className="chart-switcher">
+      <div className="chart-toggle" role="group" aria-label="Chart">
+        {VIEWS.map((option) => (
+          <button
+            key={option.view}
+            type="button"
+            aria-pressed={view === option.view}
+            onClick={() => onChange(option.view)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {children}
+    </section>
+  )
+}
