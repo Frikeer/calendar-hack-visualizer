@@ -2,9 +2,10 @@ import type { Intensity } from '../plan/activity'
 
 /**
  * Display name and colour for each intensity, in legend and stacking order (easiest first).
- * The colours are CSS variables defined in `index.css`. The six running intensities use a
- * validated categorical palette whose order keeps neighbouring colours distinguishable,
- * including for colour-blind readers, so keep this order when stacking them.
+ * The colours are CSS variables defined in `index.css` and run as a heat scale from cool to hot:
+ * Easy blue, Endurance green, Marathon pace yellow, Threshold orange, Speed red, Race deep red.
+ * This was chosen over a colour-blind-validated palette: Marathon pace / Threshold / Speed can be
+ * hard to tell apart with red-green colour blindness, so labels (legend, tooltips) must stay.
  */
 export const INTENSITIES: Record<Intensity, { label: string; color: string }> = {
   easy: { label: 'Easy', color: 'var(--intensity-easy)' },

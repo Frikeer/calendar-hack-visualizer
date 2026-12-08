@@ -45,9 +45,23 @@ describe('workoutParts', () => {
     expect(parts('Goal Marathon')).toEqual({ efforts: [], baseIntensity: 'marathon-pace' })
   })
 
-  it('runs easy and endurance workouts at their own intensity, ignoring strides', () => {
-    expect(parts('Recovery + speed 6-8 km with 6 x 100 m strides')).toEqual({ efforts: [], baseIntensity: 'easy' })
+  it('runs easy and endurance workouts at their own intensity', () => {
+    expect(parts('Recovery 6-8 km')).toEqual({ efforts: [], baseIntensity: 'easy' })
     expect(parts('Long run 31-34 km')).toEqual({ efforts: [], baseIntensity: 'endurance' })
+  })
+
+  it('counts hill sprints and strides (15 s each) as speed', () => {
+    expect(parts('Gen-aerobic + speed 13-14 km with 6 x 10 sec hill sprints + 8 X 100 m strides')).toEqual({
+      efforts: [
+        { intensity: 'speed', minutes: { min: 1, max: 1 } },
+        { intensity: 'speed', minutes: { min: 2, max: 2 } },
+      ],
+      baseIntensity: 'easy',
+    })
+    expect(parts('Recovery + speed 6-8 km with 6 x 100 m strides')).toEqual({
+      efforts: [{ intensity: 'speed', minutes: { min: 1.5, max: 1.5 } }],
+      baseIntensity: 'easy',
+    })
   })
 
   it('falls back to the whole workout at its intensity when the effort is missing', () => {

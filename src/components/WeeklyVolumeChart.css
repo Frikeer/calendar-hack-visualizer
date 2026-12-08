@@ -27,3 +27,50 @@
 .key-range {
   border-radius: 0;
 }
+
+/* Distance line, styled after Strava's distance graph. */
+.column-chart {
+  --distance: #fc4c02;
+}
+
+.key-distance {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--distance);
+}
+
+.distance-line {
+  pointer-events: none;
+}
+
+.distance-area-top {
+  stop-color: var(--distance);
+  stop-opacity: 0.35;
+}
+
+.distance-area-bottom {
+  stop-color: var(--distance);
+  stop-opacity: 0;
+}
+
+.distance-stroke {
+  fill: none;
+  stroke: var(--distance);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.distance-marker {
+  fill: #fff;
+  stroke: var(--distance);
+  stroke-width: 2;
+}
+
+.distance-marker.active {
+  fill: var(--distance);
+}
+
+.column-chart.track .axis-label.secondary {
+  fill: var(--text-muted);
+}

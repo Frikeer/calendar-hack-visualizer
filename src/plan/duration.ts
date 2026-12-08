@@ -13,33 +13,48 @@ function paceFor(intensity: Intensity, paces: Paces): number {
 }
 
 /**
- * Estimated duration of an activity in minutes, or undefined when its distance is unknown.
+ * Estimated minutes at each intensity for an activity, or undefined when its distance is unknown.
  * Efforts named in the title run at their own pace and the rest of the distance at the base pace.
  * The minimum pairs every lower bound and the maximum every upper bound.
  */
-export function activityDuration(activity: Activity, paces: Paces): Range | undefined {
+export function activityMinutes(activity: Activity, paces: Paces): Partial<Record<Intensity, Range>> | undefined {
   const distance = activity.distanceKm
   if (!distance) return undefined
   const { efforts, baseIntensity } = workoutParts(activity)
+  const minutes: Partial<Record<Intensity, Range>> = {}
 
-  const duration = (bound: 'min' | 'max') => {
-    let minutes = 0
+  for (const bound of ['min', 'max'] as const) {
+    const add = (intensity: Intensity, value: number) => {
+      const range = (minutes[intensity] ??= { min: 0, max: 0 })
+      range[bound] += value
+    }
     let effortKm = 0
     for (const effort of efforts) {
       const pace = paceFor(effort.intensity, paces)
       if ('km' in effort) {
-        minutes += (effort.km[bound] * pace) / 60
+        add(effort.intensity, (effort.km[bound] * pace) / 60)
         effortKm += effort.km[bound]
       } else {
-        minutes += effort.minutes[bound]
+        add(effort.intensity, effort.minutes[bound])
         effortKm += (effort.minutes[bound] * 60) / pace
       }
     }
     const remainingKm = Math.max(0, distance[bound] - effortKm)
-    return minutes + (remainingKm * paceFor(baseIntensity, paces)) / 60
+    add(baseIntensity, (remainingKm * paceFor(baseIntensity, paces)) / 60)
   }
+  return minutes
+}
 
-  return { min: duration('min'), max: duration('max') }
+/** Estimated duration of an activity in minutes, or undefined when its distance is unknown. */
+export function activityDuration(activity: Activity, paces: Paces): Range | undefined {
+  const minutes = activityMinutes(activity, paces)
+  if (!minutes) return undefined
+  const total = { min: 0, max: 0 }
+  for (const range of Object.values(minutes)) {
+    total.min += range.min
+    total.max += range.max
+  }
+  return total
 }
 
 /** Total estimated duration of a week in minutes. */
