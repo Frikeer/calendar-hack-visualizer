@@ -87,7 +87,7 @@ function App() {
           <PlanView plan={loaded.plan} paces={paces} />
         </>
       ) : (
-        <FileLoader onLoad={handleLoad} />
+        <FileLoader onLoad={handleLoad} onError={setError} />
       )}
     </main>
   )
