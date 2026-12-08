@@ -2,7 +2,6 @@
   --text: #2b2833;
   --text-muted: #6b6375;
   --bg: #fff;
-  --surface: #f6f5f8;
   --border: #e5e4e7;
   --accent: #3b6cff;
   /* Background for every other training phase, in the weekly chart and the calendar. */
@@ -28,7 +27,6 @@
     --text: #ecebef;
     --text-muted: #a19cab;
     --bg: #16151a;
-    --surface: #1f1e24;
     --border: #2e2c35;
     --accent: #7c9bff;
     --phase-shade: color-mix(in srgb, var(--text) 7%, transparent);

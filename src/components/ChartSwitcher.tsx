@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import type { ChartView } from '../settings'
 import './ChartSwitcher.css'
+
+/** Which chart is shown at the top of the page. */
+export type ChartView = 'load' | 'intensity'
 
 const VIEWS: { view: ChartView; label: string }[] = [
   { view: 'load', label: 'Load & distance' },
