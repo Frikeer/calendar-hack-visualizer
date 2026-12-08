@@ -87,7 +87,6 @@ function WeekRow({ week, paces }: { week: Week; paces: Paces }) {
         <div className="week-summary">
           <div className="week-km">{formatKm(week.totalKm)}</div>
           <div className="week-time">{formatDuration(weekDuration(week, paces))}</div>
-          {week.plannedKm && <div className="muted">plan {formatKm(week.plannedKm)}</div>}
         </div>
       </th>
       {week.days.map((activity, i) => (

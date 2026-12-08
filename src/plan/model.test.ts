@@ -33,20 +33,21 @@ describe('buildPlan', () => {
     ])
   })
 
-  it('handles a partial week without a planned distance', () => {
+  it('handles a partial week', () => {
     const [week] = buildPlan([
       event('Training Week 1', '2027-01-18', '2027-01-25'),
       event('Rest or cross-train', '2027-01-24', '2027-01-25'),
     ]).weeks
-    expect(week).toMatchObject({ label: 'Week 1', start: '2027-01-18', plannedKm: undefined, totalKm: { min: 0, max: 0 } })
+    expect(week).toMatchObject({ label: 'Week 1', start: '2027-01-18', totalKm: { min: 0, max: 0 } })
     expect(week.days.slice(0, 6)).toEqual(Array(6).fill(undefined))
     expect(week.days[6]).toMatchObject({ date: '2027-01-24', type: 'rest' })
   })
 
-  it('reads planned and summed volume', () => {
+  it('sums the volume of the training days, ignoring the distance in the week title', () => {
     const [week1] = plan.weeks
-    expect(week1.plannedKm).toEqual({ min: 49.9, max: 57.9 })
+    // The title says 49.9-57.9 km; the days add up to 50-57 km.
     expect(week1.totalKm).toEqual({ min: 50, max: 57 })
+    expect(week1).not.toHaveProperty('plannedKm')
     expect(week1.days[0]).toMatchObject({
       date: '2027-01-25',
       title: 'LT 13-14 km with 20-25 minutes at LT pace',

@@ -57,12 +57,6 @@ export function parseDistance(title: string): Range | undefined {
   return undefined
 }
 
-/** Planned weekly volume from a week title such as `Training Week 2 Distance: 49.9-57.9 km`. */
-export function parseWeekDistance(title: string): Range | undefined {
-  const match = new RegExp(String.raw`distance:\s*${DISTANCE.source}`, 'i').exec(title)
-  return match ? toRange(match) : undefined
-}
-
 /**
  * Training phase from a week title ending in `Phase: <name>`, e.g. `… Distance: 49.9-57.9 km Phase: Endurance`.
  * Calendar Hack doesn't write phases; they're added to the file by hand.

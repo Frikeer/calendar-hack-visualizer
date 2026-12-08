@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { formatDate, formatDuration, formatKm } from '../format'
 import type { Range } from '../plan/activity'
 import { weekDuration, type Paces } from '../plan/duration'
-import type { Plan, Week } from '../plan/model'
+import type { Plan } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
 import { weekLoad, type LoadWeights } from '../plan/trainingLoad'
 import { midpoint } from '../plan/volume'
@@ -11,11 +11,6 @@ import './WeeklyVolumeChart.css'
 
 // Share of each week's band taken by its column.
 const COLUMN_SHARE = 0.55
-
-/** The planned distance when Calendar Hack gives one, otherwise the sum of the daily workouts. */
-function weekDistance(week: Week): Range {
-  return week.plannedKm ?? week.totalKm
-}
 
 function formatLoad(range: Range): string {
   const [min, max] = [Math.round(range.min), Math.round(range.max)]
@@ -37,7 +32,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
   const { weeks } = plan
   const gradientId = useId()
   const loads = weeks.map((week) => weekLoad(week, paces, weights))
-  const distances = weeks.map((week) => midpoint(weekDistance(week)))
+  const distances = weeks.map((week) => midpoint(week.totalKm))
 
   return (
     <ColumnChart
@@ -56,7 +51,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
           </span>
         </>
       }
-      ariaLabel="Weekly training load as columns and planned weekly distance as a line"
+      ariaLabel="Weekly training load as columns and weekly distance as a line"
       weeks={weeks}
       maxValue={Math.max(...loads.map((load) => load.max))}
       groups={phaseGroups(weeks)}
@@ -85,8 +80,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
             <strong>{formatLoad(loads[week.number - 1])}</strong> <span className="muted">load</span>
           </div>
           <div>
-            <strong>{formatKm(weekDistance(week))}</strong>{' '}
-            <span className="muted">{week.plannedKm ? 'planned' : 'sum of workouts'}</span>
+            <strong>{formatKm(week.totalKm)}</strong> <span className="muted">distance</span>
           </div>
           <div>
             <strong>{formatDuration(weekDuration(week, paces))}</strong> <span className="muted">estimated time</span>
@@ -94,7 +88,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
         </>
       )}
       describe={(week) =>
-        `${week.label}${week.phase ? ` (${week.phase})` : ''}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(weekDistance(week))}`
+        `${week.label}${week.phase ? ` (${week.phase})` : ''}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(week.totalKm)}`
       }
     />
   )

@@ -14,7 +14,7 @@ describe('WeeklyVolumeChart', () => {
 
   it('draws a focusable column per week, described by load and distance', () => {
     expect(html.match(/class="hit"/g)).toHaveLength(18)
-    expect(html).toMatch(/aria-label="Week 1 \(Endurance\): load \d+–\d+, distance 49\.9–57\.9 km"/)
+    expect(html).toMatch(/aria-label="Week 1 \(Endurance\): load \d+–\d+, distance 50–57 km"/)
   })
 
   it('draws load as a track, a low-end bar and a range band for every week', () => {
@@ -26,7 +26,7 @@ describe('WeeklyVolumeChart', () => {
   it('overlays distance as a line with a marker per week on a km axis', () => {
     expect(html.match(/<polyline class="distance-stroke"/g)).toHaveLength(1)
     expect(html.match(/class="distance-marker"/g)).toHaveLength(18)
-    // Week 11 plans up to 95 km (midpoint 89.4), so with two steps the km axis runs to 100.
+    // Week 11's days add up to 84-95 km (midpoint 89.5), so with two steps the km axis runs to 100.
     expect(html).toContain('>50KM</text>')
     expect(html).toContain('>100KM</text>')
     expect(html).toContain('>W18</text>')

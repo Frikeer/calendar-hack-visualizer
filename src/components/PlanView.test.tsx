@@ -42,7 +42,7 @@ describe('PlanView', () => {
     expect(html).toContain('<th>Mon</th>')
     expect(html).toContain('LT 13-14 km with 20-25 minutes at LT pace')
     expect(html).toContain('50–57 km')
-    expect(html).toContain('plan 49.9–57.9 km')
+    expect(html).not.toContain('49.9')
   })
 
   it('shows estimated time per running day and per week', () => {
