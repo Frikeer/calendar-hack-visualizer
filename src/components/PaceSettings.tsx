@@ -17,6 +17,8 @@ interface Props {
 
 /** Pace (min:sec per km) and load weight per intensity, used to estimate training time and load. */
 export function PaceSettings({ paces, weights, onPacesChange, onWeightsChange }: Props) {
+  // Bumped on Reset so the inputs drop what was typed; keying on the value would remount them on every valid keystroke.
+  const [resetCount, setResetCount] = useState(0)
   return (
     <section className="pace-settings">
       <div className="pace-settings-header">
@@ -28,6 +30,7 @@ export function PaceSettings({ paces, weights, onPacesChange, onWeightsChange }:
           onClick={() => {
             onPacesChange({ ...DEFAULT_PACES })
             onWeightsChange({ ...DEFAULT_LOAD_WEIGHTS })
+            setResetCount((n) => n + 1)
           }}
         >
           Reset
@@ -43,7 +46,7 @@ export function PaceSettings({ paces, weights, onPacesChange, onWeightsChange }:
                 {label}
               </span>
               <SettingInput
-                key={`pace-${paces[intensity]}`}
+                key={`pace-${resetCount}`}
                 value={paces[intensity]}
                 parse={parsePace}
                 format={formatPace}
@@ -54,7 +57,7 @@ export function PaceSettings({ paces, weights, onPacesChange, onWeightsChange }:
               <span className="weight-input">
                 <span className="muted">×</span>
                 <SettingInput
-                  key={`weight-${weights[intensity]}`}
+                  key={`weight-${resetCount}`}
                   value={weights[intensity]}
                   parse={parseWeight}
                   format={String}

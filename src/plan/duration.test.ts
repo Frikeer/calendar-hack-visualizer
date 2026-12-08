@@ -17,7 +17,7 @@ const PACES: Paces = {
 
 function activity(title: string): Activity {
   const type = classifyActivity(title)
-  return { uid: title, date: '2027-01-25', title, type, intensity: intensityOf(type), distanceKm: parseDistance(title) }
+  return { date: '2027-01-25', title, type, intensity: intensityOf(type), distanceKm: parseDistance(title) }
 }
 
 describe('activityDuration', () => {

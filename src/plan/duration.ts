@@ -1,4 +1,4 @@
-import type { Intensity, Range } from './activity'
+import { sumRanges, type Intensity, type Range } from './activity'
 import type { Activity, Week } from './model'
 import { workoutParts } from './segments'
 
@@ -48,23 +48,10 @@ export function activityMinutes(activity: Activity, paces: Paces): Partial<Recor
 /** Estimated duration of an activity in minutes, or undefined when its distance is unknown. */
 export function activityDuration(activity: Activity, paces: Paces): Range | undefined {
   const minutes = activityMinutes(activity, paces)
-  if (!minutes) return undefined
-  const total = { min: 0, max: 0 }
-  for (const range of Object.values(minutes)) {
-    total.min += range.min
-    total.max += range.max
-  }
-  return total
+  return minutes && sumRanges(Object.values(minutes))
 }
 
 /** Total estimated duration of a week in minutes. */
 export function weekDuration(week: Week, paces: Paces): Range {
-  const total = { min: 0, max: 0 }
-  for (const activity of week.days) {
-    const duration = activity && activityDuration(activity, paces)
-    if (!duration) continue
-    total.min += duration.min
-    total.max += duration.max
-  }
-  return total
+  return sumRanges(week.days.flatMap((activity) => (activity && activityDuration(activity, paces)) ?? []))
 }

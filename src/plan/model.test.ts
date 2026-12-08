@@ -77,5 +77,5 @@ describe('buildPlan', () => {
 })
 
 function event(summary: string, start: string, end: string): RawEvent {
-  return { uid: summary, summary, description: summary, start, end }
+  return { summary, start, end }
 }

@@ -15,8 +15,8 @@ describe('VolumeByIntensityChart', () => {
 
   it('describes a week with only rest', () => {
     const restWeek = buildPlan([
-      { uid: 'w', summary: 'Training Week 1', description: '', start: '2027-01-18', end: '2027-01-25' },
-      { uid: 'r', summary: 'Rest', description: '', start: '2027-01-24', end: '2027-01-25' },
+      { summary: 'Training Week 1', start: '2027-01-18', end: '2027-01-25' },
+      { summary: 'Rest', start: '2027-01-24', end: '2027-01-25' },
     ])
     expect(renderToStaticMarkup(<VolumeByIntensityChart plan={restWeek} />)).toContain('aria-label="Week 1: no running"')
   })

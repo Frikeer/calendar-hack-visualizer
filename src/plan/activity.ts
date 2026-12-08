@@ -35,12 +35,24 @@ export function classifyActivity(title: string): ActivityType {
   return TYPE_PATTERNS.find(([pattern]) => pattern.test(title))?.[1] ?? 'other'
 }
 
+/** Adds up ranges, lower bounds with lower bounds and upper with upper. */
+export function sumRanges(ranges: Iterable<Range>): Range {
+  const total = { min: 0, max: 0 }
+  for (const range of ranges) {
+    total.min += range.min
+    total.max += range.max
+  }
+  return total
+}
+
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`
-const DISTANCE = new RegExp(String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?\s*km\b`, 'i')
+/** Regex source for `13` or `13-14`; use with `toRange`. */
+export const NUMBER_RANGE = String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?`
+const DISTANCE = new RegExp(String.raw`${NUMBER_RANGE}\s*km\b`, 'i')
 const TOTAL_DISTANCE = new RegExp(String.raw`\(total\s+${DISTANCE.source}\)`, 'i')
 
 /** Range from a regex match where group 1 is the min and the optional group 2 the max. */
-function toRange(match: RegExpExecArray): Range {
+export function toRange(match: RegExpExecArray): Range {
   const min = Number(match[1])
   return { min, max: match[2] ? Number(match[2]) : min }
 }

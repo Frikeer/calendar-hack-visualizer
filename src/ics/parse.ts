@@ -2,9 +2,7 @@ import { addDays } from '../dates'
 
 /** A VEVENT as read from an iCal file. Dates are ISO `YYYY-MM-DD` strings; `end` is exclusive. */
 export interface RawEvent {
-  uid: string
   summary: string
-  description: string
   start: string
   end: string
 }
@@ -28,6 +26,8 @@ function parseDate(value: string): string {
 export function parseIcs(text: string): RawEvent[] {
   const events: RawEvent[] = []
   let props: Map<string, string> | null = null
+  // Depth of components nested in the current event, such as VALARM reminders, whose lines are skipped.
+  let nested = 0
 
   for (const line of unfold(text)) {
     if (line === 'BEGIN:VEVENT') {
@@ -39,15 +39,21 @@ export function parseIcs(text: string): RawEvent[] {
       const startDate = parseDate(start)
       const end = props.get('DTEND')
       events.push({
-        uid: props.get('UID') ?? '',
         summary: unescapeText(props.get('SUMMARY') ?? ''),
-        description: unescapeText(props.get('DESCRIPTION') ?? ''),
         start: startDate,
         // An all-day event without DTEND lasts one day.
         end: end ? parseDate(end) : addDays(startDate, 1),
       })
       props = null
     } else if (props) {
+      if (line.startsWith('BEGIN:')) {
+        nested++
+        continue
+      }
+      if (nested > 0) {
+        if (line.startsWith('END:')) nested--
+        continue
+      }
       const colon = line.indexOf(':')
       if (colon === -1) continue
       // Drop parameters such as `;VALUE=DATE` from the property name.

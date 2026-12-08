@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyActivity, intensityOf, parseDistance, parseWeekPhase, titleWithoutDistance } from './activity'
+import { classifyActivity, intensityOf, parseDistance, parseWeekPhase, sumRanges, titleWithoutDistance } from './activity'
 
 describe('classifyActivity', () => {
   it.each([
@@ -53,6 +53,13 @@ describe('titleWithoutDistance', () => {
     ['Goal Marathon', 'Goal Marathon'],
   ])('%s → %s', (title, shown) => {
     expect(titleWithoutDistance(title)).toBe(shown)
+  })
+})
+
+describe('sumRanges', () => {
+  it('adds lower and upper bounds separately, and is zero for nothing', () => {
+    expect(sumRanges([{ min: 6, max: 8 }, { min: 13, max: 16 }])).toEqual({ min: 19, max: 24 })
+    expect(sumRanges([])).toEqual({ min: 0, max: 0 })
   })
 })
 

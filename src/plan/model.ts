@@ -5,13 +5,13 @@ import {
   intensityOf,
   parseDistance,
   parseWeekPhase,
+  sumRanges,
   type ActivityType,
   type Intensity,
   type Range,
 } from './activity'
 
 export interface Activity {
-  uid: string
   date: string
   title: string
   type: ActivityType
@@ -73,7 +73,6 @@ export function buildPlan(events: RawEvent[]): Plan {
     if (week.days[day]) throw new Error(`More than one activity on ${event.start}`)
     const type = classifyActivity(event.summary)
     const activity: Activity = {
-      uid: event.uid,
       date: event.start,
       title: event.summary,
       type,
@@ -81,9 +80,8 @@ export function buildPlan(events: RawEvent[]): Plan {
       distanceKm: parseDistance(event.summary),
     }
     week.days[day] = activity
-    week.totalKm.min += activity.distanceKm?.min ?? 0
-    week.totalKm.max += activity.distanceKm?.max ?? 0
   }
 
+  for (const week of weeks) week.totalKm = sumRanges(week.days.flatMap((d) => d?.distanceKm ?? []))
   return { weeks }
 }

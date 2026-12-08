@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Week } from '../plan/model'
+import type { PhaseGroup } from '../plan/phases'
 import './ColumnChart.css'
 import { roundUp } from './scale'
 
@@ -33,14 +34,6 @@ export interface SecondaryAxis {
   formatTick: (value: number) => string
 }
 
-/** A run of consecutive weeks labelled together above the plot, e.g. a training phase. */
-export interface ColumnGroup {
-  label: string
-  /** Index of the first and last week in the group. */
-  first: number
-  last: number
-}
-
 interface Props {
   title: string
   legend: ReactNode
@@ -49,8 +42,6 @@ interface Props {
   weeks: Week[]
   /** Largest value to plot; the axis rounds up to the next tick. */
   maxValue: number
-  /** Distance between ticks; by default a round step giving two steps up to `maxValue`. */
-  tickStep?: number
   formatTick?: (value: number) => string
   secondaryAxis?: SecondaryAxis
   /** Draws a week's marks in its column, over a faint track that runs to the top of the axis. */
@@ -60,7 +51,7 @@ interface Props {
   /** Like `renderOverlay`, but drawn behind the columns. */
   renderUnderlay?: (xs: number[], y: YScale) => ReactNode
   /** Labelled runs of weeks drawn as a strip above the plot, with every other run shaded. */
-  groups?: ColumnGroup[]
+  groups?: PhaseGroup[]
   renderTooltip: (week: Week) => ReactNode
   /** Text alternative for a week's column. */
   describe: (week: Week) => string
@@ -77,7 +68,6 @@ export function ColumnChart({
   ariaLabel,
   weeks,
   maxValue,
-  tickStep,
   formatTick = String,
   secondaryAxis,
   renderColumn,
@@ -96,7 +86,8 @@ export function ColumnChart({
     top: MARGIN.top + stripHeight,
     right: MARGIN.right + SECONDARY_AXIS_WIDTH,
   }
-  const step = tickStep ?? roundUp(maxValue / 2)
+  // Two round steps up to the largest value, e.g. 0 / 50 / 100.
+  const step = roundUp(maxValue / 2)
   const steps = Math.max(1, Math.ceil(maxValue / step))
   const top = steps * step
   const ticks = Array.from({ length: steps + 1 }, (_, i) => i * step)
@@ -211,7 +202,12 @@ export function ColumnChart({
           ))}
         </svg>
         {active !== undefined && (
-          <div className="chart-tooltip" style={{ left: `${(x(active) / WIDTH) * 100}%` }} role="status">
+          <div
+            className="chart-tooltip"
+            // Clamped so the tooltips of the first and last weeks stay on screen.
+            style={{ left: `clamp(90px, ${(x(active) / WIDTH) * 100}%, calc(100% - 90px))` }}
+            role="status"
+          >
             {renderTooltip(weeks[active])}
           </div>
         )}
