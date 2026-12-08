@@ -33,6 +33,16 @@ describe('activityLoad', () => {
     )
   })
 
+  it('adds hill sprints and strides at speed weight', () => {
+    // 1 min of sprints + 2 min of strides at speed (×5), and the remaining distance easy (×1).
+    const load = activityLoad(
+      activity('Gen-aerobic + speed 13-14 km with 6 x 10 sec hill sprints + 8 X 100 m strides'),
+      PACES,
+      WEIGHTS,
+    )!
+    expect(load.min).toBeCloseTo(3 * 5 + (13 - 3 / 4) * 6)
+  })
+
   it('gives rest no load and unknown distance no value', () => {
     expect(activityLoad(activity('Rest or cross-train'), PACES, WEIGHTS)).toEqual({ min: 0, max: 0 })
     expect(activityLoad(activity('Something new'), PACES, WEIGHTS)).toBeUndefined()

@@ -18,10 +18,30 @@ const LT_MINUTES = new RegExp(String.raw`${RANGE}\s*min(?:ute)?s?\s+at\s+LT\s+pa
 const MP_KM = new RegExp(String.raw`${RANGE}\s*km\s+at\s+marathon\s+pace`, 'i')
 const INTERVALS = /(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(km|m)\b/i
 const RACE_KM = /(\d+(?:\.\d+)?)\s*k\s*-\s*(\d+(?:\.\d+)?)\s*k\b/i
+const HILL_SPRINTS = /(\d+)\s*x\s*(\d+)\s*sec(?:ond)?s?\s+hill\s+sprints/i
+const STRIDES = /(\d+)\s*x\s*\d+\s*m\s+strides/i
+// A stride takes about 15 seconds at near-maximal effort, whatever its stated distance.
+const STRIDE_SECONDS = 15
 
 function toRange(match: RegExpExecArray): Range {
   const min = Number(match[1])
   return { min, max: match[2] ? Number(match[2]) : min }
+}
+
+/** Hill sprints and strides: short, near-maximal efforts counted at speed intensity. */
+function sprintsAndStrides(title: string): Effort[] {
+  const efforts: Effort[] = []
+  const sprints = HILL_SPRINTS.exec(title)
+  if (sprints) {
+    const minutes = (Number(sprints[1]) * Number(sprints[2])) / 60
+    efforts.push({ intensity: 'speed', minutes: { min: minutes, max: minutes } })
+  }
+  const strides = STRIDES.exec(title)
+  if (strides) {
+    const minutes = (Number(strides[1]) * STRIDE_SECONDS) / 60
+    efforts.push({ intensity: 'speed', minutes: { min: minutes, max: minutes } })
+  }
+  return efforts
 }
 
 /**
@@ -58,6 +78,7 @@ export function workoutParts(activity: Pick<Activity, 'title' | 'type' | 'intens
       return parts(match ? [{ intensity: 'race', km: toRange(match) }] : [])
     }
     default:
-      return { efforts: [], baseIntensity: intensity }
+      // Easy and endurance runs keep their intensity around any hill sprints or strides.
+      return { efforts: sprintsAndStrides(title), baseIntensity: intensity }
   }
 }
