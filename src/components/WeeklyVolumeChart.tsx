@@ -3,6 +3,7 @@ import { formatDate, formatDuration, formatKm } from '../format'
 import type { Range } from '../plan/activity'
 import { weekDuration, type Paces } from '../plan/duration'
 import type { Plan, Week } from '../plan/model'
+import { phaseGroups } from '../plan/phases'
 import { weekLoad, type LoadWeights } from '../plan/trainingLoad'
 import { midpoint } from '../plan/volume'
 import { ColumnChart, type YScale } from './ColumnChart'
@@ -58,6 +59,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
       ariaLabel="Weekly training load as columns and planned weekly distance as a line"
       weeks={weeks}
       maxValue={Math.max(...loads.map((load) => load.max))}
+      groups={phaseGroups(weeks)}
       secondaryAxis={{ maxValue: Math.max(...distances), formatTick: (km) => `${km}KM` }}
       renderColumn={(week, cx, y, { top, band }) => {
         const width = band * COLUMN_SHARE
@@ -77,6 +79,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
         <>
           <div className="muted">
             {week.label} · {formatDate(week.start)}
+            {week.phase && ` · ${week.phase}`}
           </div>
           <div>
             <strong>{formatLoad(loads[week.number - 1])}</strong> <span className="muted">load</span>
@@ -91,7 +94,7 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
         </>
       )}
       describe={(week) =>
-        `${week.label}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(weekDistance(week))}`
+        `${week.label}${week.phase ? ` (${week.phase})` : ''}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(weekDistance(week))}`
       }
     />
   )

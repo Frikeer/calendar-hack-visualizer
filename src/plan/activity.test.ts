@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyActivity, intensityOf, parseDistance, parseWeekDistance } from './activity'
+import { classifyActivity, intensityOf, parseDistance, parseWeekDistance, parseWeekPhase } from './activity'
 
 describe('classifyActivity', () => {
   it.each([
@@ -47,6 +47,18 @@ describe('parseWeekDistance', () => {
     expect(parseWeekDistance('Training Week 2 Distance: 49.9-57.9 km')).toEqual({ min: 49.9, max: 57.9 })
     expect(parseWeekDistance('Final Training Week! Distance: 67.9-76.0 km')).toEqual({ min: 67.9, max: 76 })
     expect(parseWeekDistance('Training Week 1')).toBeUndefined()
+  })
+})
+
+describe('parseWeekPhase', () => {
+  it('reads the phase after the distance', () => {
+    expect(parseWeekPhase('Training Week 2 Distance: 49.9-57.9 km Phase: Endurance')).toBe('Endurance')
+    expect(parseWeekPhase('Final Training Week! Distance: 67.9-76.0 km Phase: Race prep ')).toBe('Race prep')
+    expect(parseWeekPhase('Training Week 2 Distance: 49.9-57.9 km')).toBeUndefined()
+  })
+
+  it('leaves the planned distance readable', () => {
+    expect(parseWeekDistance('Training Week 2 Distance: 49.9-57.9 km Phase: Endurance')).toEqual({ min: 49.9, max: 57.9 })
   })
 })
 

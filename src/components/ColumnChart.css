@@ -111,3 +111,15 @@
     font-size: 16px;
   }
 }
+
+/* Labelled groups of weeks (e.g. training phases) above the plot. */
+.column-chart .group-band {
+  fill: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.column-chart .group-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}

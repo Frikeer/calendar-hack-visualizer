@@ -20,6 +20,19 @@ describe('buildPlan', () => {
     expect(activities).toHaveLength(143 - 18)
   })
 
+  it('reads the phase of each week', () => {
+    const phases = plan.weeks.map((w) => w.phase)
+    expect(phases).toEqual([
+      ...Array(5).fill('Endurance'),
+      'Recovery',
+      ...Array(3).fill('Threshold'),
+      'Recovery',
+      'Threshold',
+      ...Array(4).fill('Race prep'),
+      ...Array(3).fill('Taper'),
+    ])
+  })
+
   it('handles a partial week without a planned distance', () => {
     const [week] = buildPlan([
       event('Training Week 1', '2027-01-18', '2027-01-25'),

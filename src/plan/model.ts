@@ -5,6 +5,7 @@ import {
   intensityOf,
   parseDistance,
   parseWeekDistance,
+  parseWeekPhase,
   type ActivityType,
   type Intensity,
   type Range,
@@ -31,6 +32,8 @@ export interface Week {
   days: (Activity | undefined)[]
   /** Weekly volume stated by Calendar Hack, if any. */
   plannedKm?: Range
+  /** Training phase, e.g. `Endurance`, when the week title names one. */
+  phase?: string
   /** Sum of the daily distances. */
   totalKm: Range
 }
@@ -63,6 +66,7 @@ export function buildPlan(events: RawEvent[]): Plan {
     start: event.start,
     days: Array<Activity | undefined>(DAYS_PER_WEEK).fill(undefined),
     plannedKm: parseWeekDistance(event.summary),
+    phase: parseWeekPhase(event.summary),
     totalKm: { min: 0, max: 0 },
   }))
 

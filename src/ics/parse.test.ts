@@ -8,8 +8,8 @@ describe('parseIcs', () => {
     expect(events).toHaveLength(143)
     expect(events[0]).toEqual({
       uid: 'h29OCY8zife_ITuqpccwG',
-      summary: 'Training Week 2 Distance: 49.9-57.9 km',
-      description: 'Training Week 2 Distance: 49.9-57.9 km',
+      summary: 'Training Week 2 Distance: 49.9-57.9 km Phase: Endurance',
+      description: 'Training Week 2 Distance: 49.9-57.9 km Phase: Endurance',
       start: '2027-01-25',
       end: '2027-02-01',
     })

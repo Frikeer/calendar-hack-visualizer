@@ -20,6 +20,9 @@ const MARGIN: Record<ChartVariant, { top: number; right: number; bottom: number;
 }
 // Extra room on the right for a secondary axis's labels.
 const SECONDARY_AXIS_WIDTH = 64
+// Height of the strip of group labels above the plot, and the approximate width of one label character.
+const GROUP_STRIP_HEIGHT = 30
+const GROUP_CHAR_WIDTH = 9
 
 /** Width of a column's bar in SVG units. */
 export const BAR_WIDTH = 22
@@ -41,6 +44,14 @@ export interface SecondaryAxis {
   formatTick: (value: number) => string
 }
 
+/** A run of consecutive weeks labelled together above the plot, e.g. a training phase. */
+export interface ColumnGroup {
+  label: string
+  /** Index of the first and last week in the group. */
+  first: number
+  last: number
+}
+
 interface Props {
   title: string
   legend: ReactNode
@@ -60,6 +71,8 @@ interface Props {
   renderOverlay?: (xs: number[], y: YScale, active: number | undefined) => ReactNode
   /** Like `renderOverlay`, but drawn behind the columns. */
   renderUnderlay?: (xs: number[], y: YScale) => ReactNode
+  /** Labelled runs of weeks drawn as a strip above the plot. */
+  groups?: ColumnGroup[]
   renderTooltip: (week: Week) => ReactNode
   /** Text alternative for a week's column. */
   describe: (week: Week) => string
@@ -79,13 +92,20 @@ export function ColumnChart({
   renderColumn,
   renderOverlay,
   renderUnderlay,
+  groups,
   renderTooltip,
   describe,
 }: Props) {
   const [active, setActive] = useState<number>()
 
   const isTrack = variant === 'track'
-  const margin = { ...MARGIN[variant], right: MARGIN[variant].right + (secondaryAxis ? SECONDARY_AXIS_WIDTH : 0) }
+  const stripHeight = groups?.length ? GROUP_STRIP_HEIGHT : 0
+  const height = HEIGHT + stripHeight
+  const margin = {
+    ...MARGIN[variant],
+    top: MARGIN[variant].top + stripHeight,
+    right: MARGIN[variant].right + (secondaryAxis ? SECONDARY_AXIS_WIDTH : 0),
+  }
   const step = tickStep ?? (isTrack ? roundUp(maxValue / 2) : 20)
   const steps = Math.max(1, Math.ceil(maxValue / step))
   const top = steps * step
@@ -95,7 +115,7 @@ export function ColumnChart({
   const top2 = steps * step2
 
   const plotWidth = WIDTH - margin.left - margin.right
-  const plotHeight = HEIGHT - margin.top - margin.bottom
+  const plotHeight = height - margin.top - margin.bottom
   const band = plotWidth / weeks.length
   const x = (i: number) => margin.left + band * (i + 0.5)
   const y: YScale = (value) => margin.top + plotHeight * (1 - value / top)
@@ -110,7 +130,17 @@ export function ColumnChart({
         <span className="chart-legend">{legend}</span>
       </figcaption>
       <div className="column-chart-plot">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={ariaLabel}>
+        <svg viewBox={`0 0 ${WIDTH} ${height}`} role="group" aria-label={ariaLabel}>
+          {groups?.map((group) => (
+            <GroupLabel
+              key={group.first}
+              label={group.label}
+              left={x(group.first) - band / 2}
+              width={(group.last - group.first + 1) * band}
+              y={MARGIN[variant].top - 8}
+              height={stripHeight - 8}
+            />
+          ))}
           {ticks.map((value, i) => (
             <g key={value}>
               {!isTrack && <line className="grid" x1={margin.left} x2={WIDTH - margin.right} y1={y(value)} y2={y(value)} />}
@@ -141,7 +171,7 @@ export function ColumnChart({
             <line className="axis" x1={WIDTH - margin.right + 6} x2={WIDTH - margin.right + 6} y1={y(top)} y2={y(0)} />
           )}
           {!isTrack && (
-            <text className="axis-label" x={margin.left - 8} y={HEIGHT - 6} textAnchor="end">
+            <text className="axis-label" x={margin.left - 8} y={height - 6} textAnchor="end">
               km
             </text>
           )}
@@ -149,7 +179,7 @@ export function ColumnChart({
           {weeks.map((week, i) => (
             <g key={week.start} className={i === active ? 'week active' : 'week'}>
               {renderColumn(week, x(i), y, { top, band })}
-              <text className="axis-label" x={x(i)} y={HEIGHT - 8} textAnchor="middle">
+              <text className="axis-label" x={x(i)} y={height - 8} textAnchor="middle">
                 {isTrack ? `W${week.number}` : week.number}
               </text>
             </g>
@@ -180,5 +210,24 @@ export function ColumnChart({
         )}
       </div>
     </figure>
+  )
+}
+
+/** A group's band with its label, shortened to three letters when the full label doesn't fit. */
+function GroupLabel({ label, left, width, y, height }: { label: string; left: number; width: number; y: number; height: number }) {
+  // Keep a gap between neighbouring groups.
+  const inner = width - 4
+  const fits = (text: string) => text.length * GROUP_CHAR_WIDTH <= inner - 6
+  const text = fits(label) ? label : fits(label.slice(0, 3)) ? label.slice(0, 3) : ''
+  return (
+    <g className="group">
+      <title>{label}</title>
+      <rect className="group-band" x={left + 2} y={y} width={inner} height={height} rx={3} />
+      {text && (
+        <text className="group-label" x={left + width / 2} y={y + height / 2} textAnchor="middle" dominantBaseline="central">
+          {text.toUpperCase()}
+        </text>
+      )}
+    </g>
   )
 }

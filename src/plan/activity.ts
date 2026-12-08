@@ -63,6 +63,14 @@ export function parseWeekDistance(title: string): Range | undefined {
   return match ? toRange(match) : undefined
 }
 
+/**
+ * Training phase from a week title ending in `Phase: <name>`, e.g. `… Distance: 49.9-57.9 km Phase: Endurance`.
+ * Calendar Hack doesn't write phases; they're added to the file by hand.
+ */
+export function parseWeekPhase(title: string): string | undefined {
+  return /\bphase:\s*(.+?)\s*$/i.exec(title)?.[1]
+}
+
 /** Intensity groups used for display; several workout types share one. */
 export type Intensity = 'easy' | 'endurance' | 'marathon-pace' | 'threshold' | 'speed' | 'race' | 'other' | 'rest'
 
