@@ -1,12 +1,12 @@
 import type { Paces } from './plan/duration'
 
 export const DEFAULT_PACES: Paces = {
-  easy: 6 * 60,
-  endurance: 5 * 60 + 40,
-  'marathon-pace': 5 * 60,
-  threshold: 4 * 60 + 40,
-  speed: 4 * 60 + 15,
-  race: 4 * 60 + 30,
+  easy: 5 * 60 + 45,
+  endurance: 5 * 60 + 15,
+  'marathon-pace': 4 * 60 + 37,
+  threshold: 4 * 60 + 20,
+  speed: 4 * 60,
+  race: 4 * 60 + 10,
 }
 
 const STORAGE_KEY = 'paces'

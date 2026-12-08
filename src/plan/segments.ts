@@ -30,8 +30,9 @@ function toRange(match: RegExpExecArray): Range {
  */
 export function workoutParts(activity: Pick<Activity, 'title' | 'type' | 'intensity'>): WorkoutParts {
   const { title, type, intensity } = activity
-  const parts = (efforts: Effort[]): WorkoutParts =>
-    efforts.length > 0 ? { efforts, baseIntensity: 'easy' } : { efforts: [], baseIntensity: intensity }
+  // The rest of a quality workout is easy running, unless stated otherwise.
+  const parts = (efforts: Effort[], base: Intensity = 'easy'): WorkoutParts =>
+    efforts.length > 0 ? { efforts, baseIntensity: base } : { efforts: [], baseIntensity: intensity }
 
   switch (type) {
     case 'lactate-threshold': {
@@ -40,7 +41,8 @@ export function workoutParts(activity: Pick<Activity, 'title' | 'type' | 'intens
     }
     case 'marathon-pace': {
       const match = MP_KM.exec(title)
-      return parts(match ? [{ intensity: 'marathon-pace', km: toRange(match) }] : [])
+      // Marathon-pace runs are long, so the rest is run at endurance pace.
+      return parts(match ? [{ intensity: 'marathon-pace', km: toRange(match) }] : [], 'endurance')
     }
     case 'vo2max': {
       const match = INTERVALS.exec(title)

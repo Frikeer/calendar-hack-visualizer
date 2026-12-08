@@ -33,11 +33,11 @@ describe('activityDuration', () => {
     expect(duration.max).toBeCloseTo(25 + (14 - 25 / 4.5) * 6)
   })
 
-  it('adds km at marathon pace to the remaining distance at easy pace', () => {
-    // 23 km at 5:00 plus 4-6 km at 6:00.
+  it('adds km at marathon pace to the remaining distance at endurance pace', () => {
+    // 23 km at 5:00 plus 4-6 km at 5:30.
     expect(activityDuration(activity('Marathon-pace run 27-29 km with 23 km at marathon pace'), PACES)).toEqual({
-      min: 115 + 24,
-      max: 115 + 36,
+      min: 115 + 22,
+      max: 115 + 33,
     })
   })
 

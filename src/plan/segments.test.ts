@@ -15,10 +15,11 @@ describe('workoutParts', () => {
     })
   })
 
-  it('reads km at marathon pace, including dress rehearsals', () => {
-    expect(parts('Marathon-pace run 27-29 km with 23 km at marathon pace').efforts).toEqual([
-      { intensity: 'marathon-pace', km: { min: 23, max: 23 } },
-    ])
+  it('reads km at marathon pace with the rest at endurance pace, including dress rehearsals', () => {
+    expect(parts('Marathon-pace run 27-29 km with 23 km at marathon pace')).toEqual({
+      efforts: [{ intensity: 'marathon-pace', km: { min: 23, max: 23 } }],
+      baseIntensity: 'endurance',
+    })
     expect(parts('Dress rehearsal 8-10 km with 3 km at marathon pace').efforts).toEqual([
       { intensity: 'marathon-pace', km: { min: 3, max: 3 } },
     ])

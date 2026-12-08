@@ -28,8 +28,8 @@ describe('PlanView', () => {
   })
 
   it('shows estimated time per running day and per week', () => {
-    // Recovery 6-8 km at the default easy pace of 6:00/km.
-    expect(html).toContain('<div class="activity-time">0:36–0:48 h</div>')
+    // Recovery 6-8 km at the default easy pace of 5:45/km: 34.5–46 min.
+    expect(html).toContain('<div class="activity-time">0:35–0:46 h</div>')
     // 125 days with an activity, minus 38 rest days.
     expect(html.match(/class="activity-time"/g)).toHaveLength(87)
     expect(html.match(/class="week-time"/g)).toHaveLength(18)
