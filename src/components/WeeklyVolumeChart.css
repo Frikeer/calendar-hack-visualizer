@@ -1,27 +1,29 @@
-.key-planned {
-  height: 14px;
-  border-radius: 3px;
-  background: var(--chart-range);
+/* Three tones of the text colour: solid to the low end, lighter to the high end, a faint track above. */
+.column-chart .volume-min,
+.key-min {
+  fill: var(--text);
+  background: var(--text);
 }
 
-.key-summed {
-  height: 14px;
-  border-radius: 0;
-  border-top: 2px solid var(--text);
-  border-bottom: 2px solid var(--text);
-  background: linear-gradient(var(--text), var(--text)) center / 2px 100% no-repeat;
+.column-chart .volume-range,
+.key-range {
+  fill: color-mix(in srgb, var(--text) 45%, transparent);
+  background: color-mix(in srgb, var(--text) 45%, transparent);
 }
 
-.column-chart .planned {
-  fill: var(--chart-range);
+.column-chart .volume-track {
+  fill: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
-.column-chart .week.active .planned {
+.column-chart .week.active .volume-min {
   fill: var(--accent);
 }
 
-.column-chart .summed line {
-  stroke: var(--text);
-  stroke-width: 2;
-  stroke-linecap: round;
+.column-chart .week.active .volume-range {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.key-min,
+.key-range {
+  border-radius: 0;
 }
