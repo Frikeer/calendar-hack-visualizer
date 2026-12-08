@@ -13,7 +13,6 @@ export function PlanView({ plan, paces }: { plan: Plan; paces: Paces }) {
 
   return (
     <section>
-      <Legend />
       <div className="plan-scroll">
         <table className="plan">
           <thead>
@@ -110,18 +109,5 @@ function ActivityCell({ activity, paces }: { activity: Activity; paces: Paces })
       )}
       {duration && duration.max > 0 && <div className="activity-time">{formatDuration(duration)}</div>}
     </div>
-  )
-}
-
-function Legend() {
-  return (
-    <ul className="legend">
-      {Object.entries(INTENSITIES).map(([intensity, { label, color }]) => (
-        <li key={intensity}>
-          <span className="swatch" style={{ background: color }} />
-          {label}
-        </li>
-      ))}
-    </ul>
   )
 }
