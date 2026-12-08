@@ -40,7 +40,9 @@ describe('PlanView', () => {
 
   it('shows weekdays, activities and totals', () => {
     expect(html).toContain('<th>Mon</th>')
-    expect(html).toContain('LT 13-14 km with 20-25 minutes at LT pace')
+    // The distance is shown once, in bold, not also in the workout name; hovering shows the full title.
+    expect(html).toContain('<div class="activity-title">LT with 20-25 minutes at LT pace</div><div class="activity-distance">13–14 km</div>')
+    expect(html).toContain('title="Threshold: LT 13-14 km with 20-25 minutes at LT pace"')
     expect(html).toContain('50–57 km')
     expect(html).not.toContain('49.9')
   })

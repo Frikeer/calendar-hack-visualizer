@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { addDays } from '../dates'
 import { formatDate, formatDuration, formatKm, formatWeekday } from '../format'
 import { activityDuration, weekDuration, type Paces } from '../plan/duration'
+import { titleWithoutDistance } from '../plan/activity'
 import type { Activity, Plan, Week } from '../plan/model'
 import { phaseGroups, type PhaseGroup } from '../plan/phases'
 import { INTENSITIES } from './intensities'
@@ -103,7 +104,7 @@ function ActivityCell({ activity, paces }: { activity: Activity; paces: Paces })
   return (
     <div className="activity" style={{ '--intensity-color': color } as CSSProperties} title={`${label}: ${activity.title}`}>
       <div className="activity-date muted">{formatDate(activity.date)}</div>
-      <div className="activity-title">{activity.title}</div>
+      <div className="activity-title">{titleWithoutDistance(activity.title)}</div>
       {activity.distanceKm && activity.distanceKm.max > 0 && (
         <div className="activity-distance">{formatKm(activity.distanceKm)}</div>
       )}

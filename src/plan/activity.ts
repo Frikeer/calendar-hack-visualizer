@@ -58,6 +58,17 @@ export function parseDistance(title: string): Range | undefined {
 }
 
 /**
+ * The title without the total distance that `parseDistance` reads from it, for showing next to
+ * that distance: `Gen-aerobic 14-16 km` → `Gen-aerobic`, `8K-15K tune-up race (total 16-21 km)` →
+ * `8K-15K tune-up race`. Other distances (`with 23 km at marathon pace`) are kept.
+ */
+export function titleWithoutDistance(title: string): string {
+  const match = TOTAL_DISTANCE.exec(title) ?? DISTANCE.exec(title)
+  if (!match) return title
+  return (title.slice(0, match.index) + title.slice(match.index + match[0].length)).replace(/\s+/g, ' ').trim()
+}
+
+/**
  * Training phase from a week title ending in `Phase: <name>`, e.g. `… Distance: 49.9-57.9 km Phase: Endurance`.
  * Calendar Hack doesn't write phases; they're added to the file by hand.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyActivity, intensityOf, parseDistance, parseWeekPhase } from './activity'
+import { classifyActivity, intensityOf, parseDistance, parseWeekPhase, titleWithoutDistance } from './activity'
 
 describe('classifyActivity', () => {
   it.each([
@@ -39,6 +39,20 @@ describe('parseDistance', () => {
 
   it('returns undefined when there is no distance', () => {
     expect(parseDistance('Something new')).toBeUndefined()
+  })
+})
+
+describe('titleWithoutDistance', () => {
+  it.each([
+    ['Gen-aerobic 14-16 km', 'Gen-aerobic'],
+    ['LT 13-14 km with 20-25 minutes at LT pace', 'LT with 20-25 minutes at LT pace'],
+    ['Marathon-pace run 27-29 km with 23 km at marathon pace', 'Marathon-pace run with 23 km at marathon pace'],
+    ['8K-15K tune-up race (total 16-21 km)', '8K-15K tune-up race'],
+    ['Recovery + speed 6-8 km with 6 x 100 m strides', 'Recovery + speed with 6 x 100 m strides'],
+    ['Rest or cross-train', 'Rest or cross-train'],
+    ['Goal Marathon', 'Goal Marathon'],
+  ])('%s → %s', (title, shown) => {
+    expect(titleWithoutDistance(title)).toBe(shown)
   })
 })
 
