@@ -23,7 +23,7 @@ export interface Activity {
 export interface Week {
   /** 1-based position in the plan. */
   number: number
-  /** Week title without the distance, e.g. `Training Week 2`. */
+  /** `Week N` by position; Calendar Hack's own week numbers are ignored, since a plan may not start at its week 1. */
   label: string
   /** First day of the week (ISO date). */
   start: string
@@ -59,7 +59,7 @@ export function buildPlan(events: RawEvent[]): Plan {
   weekEvents.sort((a, b) => a.start.localeCompare(b.start))
   const weeks: Week[] = weekEvents.map((event, i) => ({
     number: i + 1,
-    label: event.summary.replace(/\s*distance:.*$/i, ''),
+    label: `Week ${i + 1}`,
     start: event.start,
     days: Array<Activity | undefined>(DAYS_PER_WEEK).fill(undefined),
     plannedKm: parseWeekDistance(event.summary),

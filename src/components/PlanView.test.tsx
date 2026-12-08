@@ -8,9 +8,9 @@ describe('PlanView', () => {
   const html = renderToStaticMarkup(<PlanView plan={loadPlan(examplePlan)} />)
 
   it('renders a volume row and a day row per week, plus the header', () => {
-    expect(html.match(/<tr>/g)).toHaveLength(1 + 19)
-    expect(html.match(/<tr class="week-volume-row">/g)).toHaveLength(19)
-    expect(html).toContain('Final Training Week!')
+    expect(html.match(/<tr>/g)).toHaveLength(1 + 18)
+    expect(html.match(/<tr class="week-volume-row">/g)).toHaveLength(18)
+    expect(html).toContain('Week 18')
   })
 
   it('shows weekdays, activities and totals', () => {
@@ -21,8 +21,8 @@ describe('PlanView', () => {
   })
 
   it('plots a point per day with an activity', () => {
-    // 145 events minus 19 weeks leaves 126 days with an activity.
-    expect(html.match(/class="daily-volume-dot"/g)).toHaveLength(126)
-    expect(html.match(/class="daily-volume"/g)).toHaveLength(19)
+    // 143 events minus 18 weeks leaves 125 days with an activity.
+    expect(html.match(/class="daily-volume-dot"/g)).toHaveLength(125)
+    expect(html.match(/class="daily-volume"/g)).toHaveLength(18)
   })
 })
