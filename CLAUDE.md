@@ -28,6 +28,6 @@ Data flows one way: `.ics` text → `src/ics/parse.ts` (`parseIcs`, generic VEVE
 ## Calendar Hack `.ics` format
 
 - All events are all-day (`DTSTART;VALUE=DATE:YYYYMMDD`, with an exclusive `DTEND`).
-- Each week (Mon to Sun) has a 7-day event whose SUMMARY is `Training Week N Distance: a-b km`, or `Final Training Week! Distance: a-b km`. The first week may be partial and have no distance.
+- Each week (Mon to Sun) has a 7-day event whose SUMMARY is `Training Week N Distance: a-b km`, or `Final Training Week! Distance: a-b km`. The first week may be partial and have no distance. The app ignores Calendar Hack's week numbers and labels weeks `Week 1`, `Week 2`, … by position, because a plan may not start at its week 1 (the example has its partial first week removed).
 - Each day has a 1-day event describing the workout, e.g. `Recovery 6-8 km`, `LT 13-14 km with 20-25 minutes at LT pace`, `Rest or cross-train`, `Goal Marathon`.
 - Text uses iCal escapes (`\;`, `\,`, `\n`).

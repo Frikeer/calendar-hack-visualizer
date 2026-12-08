@@ -8,13 +8,13 @@ describe('WeeklyVolumeChart', () => {
   const html = renderToStaticMarkup(<WeeklyVolumeChart plan={loadPlan(examplePlan)} />)
 
   it('draws a focusable column per week', () => {
-    expect(html.match(/class="hit"/g)).toHaveLength(19)
-    expect(html).toContain('aria-label="Training Week 2, planned 49.9–57.9 km, sum of workouts 50–57 km"')
+    expect(html.match(/class="hit"/g)).toHaveLength(18)
+    expect(html).toContain('aria-label="Week 1, planned 49.9–57.9 km, sum of workouts 50–57 km"')
   })
 
-  it('draws planned ranges only for weeks that have one', () => {
+  it('draws the planned and summed range for every week', () => {
     expect(html.match(/class="planned"/g)).toHaveLength(18)
-    expect(html.match(/class="summed"/g)).toHaveLength(19)
+    expect(html.match(/class="summed"/g)).toHaveLength(18)
   })
 
   it('scales the axis to the largest week', () => {

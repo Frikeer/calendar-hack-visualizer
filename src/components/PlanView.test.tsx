@@ -8,8 +8,8 @@ describe('PlanView', () => {
   const html = renderToStaticMarkup(<PlanView plan={loadPlan(examplePlan)} />)
 
   it('renders one row per week plus the header', () => {
-    expect(html.match(/<tr>/g)).toHaveLength(20)
-    expect(html).toContain('Final Training Week!')
+    expect(html.match(/<tr>/g)).toHaveLength(1 + 18)
+    expect(html).toContain('Week 18')
   })
 
   it('shows weekdays, activities and totals', () => {

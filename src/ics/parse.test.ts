@@ -5,13 +5,13 @@ import { parseIcs } from './parse'
 describe('parseIcs', () => {
   it('reads all events from the example plan', () => {
     const events = parseIcs(examplePlan)
-    expect(events).toHaveLength(145)
+    expect(events).toHaveLength(143)
     expect(events[0]).toEqual({
-      uid: 'q1uf9ebEdX1kht1HSXOyK',
-      summary: 'Training Week 1',
-      description: 'Training Week 1',
-      start: '2027-01-18',
-      end: '2027-01-25',
+      uid: 'h29OCY8zife_ITuqpccwG',
+      summary: 'Training Week 2 Distance: 49.9-57.9 km',
+      description: 'Training Week 2 Distance: 49.9-57.9 km',
+      start: '2027-01-25',
+      end: '2027-02-01',
     })
     expect(events.at(-1)).toMatchObject({ summary: 'Goal Marathon', start: '2027-05-29', end: '2027-05-30' })
   })
