@@ -10,7 +10,7 @@ describe('VolumeByIntensityChart', () => {
 
   it('describes each week by intensity', () => {
     expect(html.match(/class="hit"/g)).toHaveLength(18)
-    expect(html).toContain('aria-label="Week 1: Easy 19–24 km, Endurance 18–19 km, Threshold 13–14 km"')
+    expect(html).toContain('aria-label="Week 1 (Endurance): Easy 19–24 km, Endurance 18–19 km, Threshold 13–14 km"')
   })
 
   it('describes a week with only rest', () => {
@@ -27,5 +27,17 @@ describe('VolumeByIntensityChart', () => {
     }
     expect(html).not.toMatch(/> Rest</)
     expect(html).not.toMatch(/> Other</)
+  })
+
+  it('uses the same design as the load chart: phases, KM ticks, W labels and tracks', () => {
+    expect(html.match(/class="group-band"/g)).toHaveLength(7)
+    expect(html.match(/class="group-shade"/g)).toHaveLength(3)
+    expect(html).toContain('>ENDURANCE</text>')
+    expect(html).toContain('>0KM</text>')
+    expect(html).toContain('>100KM</text>')
+    expect(html).toContain('>W18</text>')
+    expect(html.match(/class="column-track"/g)).toHaveLength(18)
+    expect(html).toContain('class="axis"')
+    expect(html).not.toContain('class="grid"')
   })
 })

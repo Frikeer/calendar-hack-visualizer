@@ -18,7 +18,7 @@ describe('WeeklyVolumeChart', () => {
   })
 
   it('draws load as a track, a low-end bar and a range band for every week', () => {
-    for (const part of ['volume-track', 'volume-min', 'volume-range']) {
+    for (const part of ['column-track', 'volume-min', 'volume-range']) {
       expect(html.match(new RegExp(`class="${part}"`, 'g'))).toHaveLength(18)
     }
   })

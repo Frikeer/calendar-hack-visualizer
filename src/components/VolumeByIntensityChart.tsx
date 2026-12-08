@@ -1,14 +1,14 @@
 import { formatDate, formatKm } from '../format'
 import type { Intensity, Range } from '../plan/activity'
 import type { Plan, Week } from '../plan/model'
+import { phaseGroups } from '../plan/phases'
 import { midpoint, volumeByIntensity } from '../plan/volume'
 import { INTENSITIES, INTENSITY_ORDER } from './intensities'
-import { BAR_WIDTH, ColumnChart, type YScale } from './ColumnChart'
+import { ColumnChart, type ColumnLayout, type YScale } from './ColumnChart'
 import './VolumeByIntensityChart.css'
 
-// Surface-coloured gap between stacked segments, and corner radius of the top segment.
+// Surface-coloured gap between stacked segments.
 const GAP = 2
-const RADIUS = 4
 
 /** Intensities with distance in a week, in stacking order (bottom first). */
 function stackedVolume(week: Week): [Intensity, Range][] {
@@ -36,11 +36,14 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
       ariaLabel="Weekly volume in km per intensity"
       weeks={weeks}
       maxValue={Math.max(...weeks.map((w) => midpoint(w.totalKm)))}
-      renderColumn={(week, cx, y) => <Stack segments={stackedVolume(week)} cx={cx} y={y} />}
+      formatTick={(km) => `${km}KM`}
+      groups={phaseGroups(weeks)}
+      renderColumn={(week, y, layout) => <Stack segments={stackedVolume(week)} y={y} layout={layout} />}
       renderTooltip={(week) => (
         <>
           <div className="muted">
             {week.label} · {formatDate(week.start)}
+            {week.phase && ` · ${week.phase}`}
           </div>
           {stackedVolume(week)
             .reverse()
@@ -56,7 +59,7 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
         </>
       )}
       describe={(week) =>
-        `${week.label}: ${stackedVolume(week)
+        `${week.label}${week.phase ? ` (${week.phase})` : ''}: ${stackedVolume(week)
           .map(([intensity, range]) => `${INTENSITIES[intensity].label} ${formatKm(range)}`)
           .join(', ') || 'no running'}`
       }
@@ -64,38 +67,26 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
   )
 }
 
-function Stack({ segments, cx, y }: { segments: [Intensity, Range][]; cx: number; y: YScale }) {
-  const left = cx - BAR_WIDTH / 2
+function Stack({ segments, y, layout }: { segments: [Intensity, Range][]; y: YScale; layout: ColumnLayout }) {
   // Cumulative km at the top of each segment.
   const tops = segments.map((_, i) => segments.slice(0, i + 1).reduce((sum, [, range]) => sum + midpoint(range), 0))
   return (
     <g className="stack">
       {segments.map(([intensity], i) => {
         const bottom = y(i === 0 ? 0 : tops[i - 1])
-        const isTop = i === segments.length - 1
-        const top = y(tops[i]) + (isTop ? 0 : GAP)
-        const fill = INTENSITIES[intensity].color
+        const top = y(tops[i]) + (i === segments.length - 1 ? 0 : GAP)
         if (bottom - top <= 0) return null
-        return isTop ? (
-          <path key={intensity} d={roundedTopRect(left, top, BAR_WIDTH, bottom - top, RADIUS)} style={{ fill }} />
-        ) : (
-          <rect key={intensity} x={left} y={top} width={BAR_WIDTH} height={bottom - top} style={{ fill }} />
+        return (
+          <rect
+            key={intensity}
+            x={layout.left}
+            y={top}
+            width={layout.width}
+            height={bottom - top}
+            style={{ fill: INTENSITIES[intensity].color }}
+          />
         )
       })}
     </g>
   )
-}
-
-/** A rectangle with rounded top corners and a square base. */
-function roundedTopRect(x: number, y: number, width: number, height: number, radius: number): string {
-  const r = Math.min(radius, height, width / 2)
-  return [
-    `M${x},${y + height}`,
-    `V${y + r}`,
-    `Q${x},${y} ${x + r},${y}`,
-    `H${x + width - r}`,
-    `Q${x + width},${y} ${x + width},${y + r}`,
-    `V${y + height}`,
-    'Z',
-  ].join(' ')
 }

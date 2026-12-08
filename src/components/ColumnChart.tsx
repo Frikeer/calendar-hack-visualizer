@@ -7,35 +7,24 @@ import { roundUp } from './scale'
 const WIDTH = 1000
 const HEIGHT = 260
 
-/**
- * `grid`: horizontal gridlines with plain numeric labels.
- * `track`: no gridlines, a single vertical axis line, bold labels and `W1` week labels, and wider
- * columns drawn over a faint track that runs to the top of the axis.
- */
-export type ChartVariant = 'grid' | 'track'
-
-const MARGIN: Record<ChartVariant, { top: number; right: number; bottom: number; left: number }> = {
-  grid: { top: 12, right: 8, bottom: 28, left: 44 },
-  track: { top: 12, right: 8, bottom: 34, left: 76 },
-}
-// Extra room on the right for a secondary axis's labels.
+const MARGIN = { top: 12, right: 8, bottom: 34, left: 76 }
+// Share of each week's band taken by its column.
+const COLUMN_SHARE = 0.55
+// Room on the right for a secondary axis's labels. Reserved even without one, so every chart
+// places its weeks (and phases) at the same positions and switching charts doesn't shift them.
 const SECONDARY_AXIS_WIDTH = 64
 // Height of the strip of group labels above the plot, and the approximate width of one label character.
 const GROUP_STRIP_HEIGHT = 30
 const GROUP_CHAR_WIDTH = 9
 
-/** Width of a column's bar in SVG units. */
-export const BAR_WIDTH = 22
-
 /** Maps a value to an SVG y coordinate. */
 export type YScale = (value: number) => number
 
-/** Extra layout details passed to `renderColumn`. */
+/** Where a week's column goes, passed to `renderColumn`. */
 export interface ColumnLayout {
-  /** Top of the primary axis. */
-  top: number
-  /** Width available to each week. */
-  band: number
+  /** Left edge and width of the column, in SVG units. */
+  left: number
+  width: number
 }
 
 /** A second value axis on the right, for a series overlaid on the columns. */
@@ -60,13 +49,12 @@ interface Props {
   weeks: Week[]
   /** Largest value to plot; the axis rounds up to the next tick. */
   maxValue: number
-  /** Distance between ticks; by default 20 for `grid` and a round step giving two steps for `track`. */
+  /** Distance between ticks; by default a round step giving two steps up to `maxValue`. */
   tickStep?: number
   formatTick?: (value: number) => string
-  variant?: ChartVariant
   secondaryAxis?: SecondaryAxis
-  /** Draws a week's marks centred on `cx`. */
-  renderColumn: (week: Week, cx: number, y: YScale, layout: ColumnLayout) => ReactNode
+  /** Draws a week's marks in its column, over a faint track that runs to the top of the axis. */
+  renderColumn: (week: Week, y: YScale, layout: ColumnLayout) => ReactNode
   /** Draws a series across all weeks over the columns, on the secondary scale when there is one. */
   renderOverlay?: (xs: number[], y: YScale, active: number | undefined) => ReactNode
   /** Like `renderOverlay`, but drawn behind the columns. */
@@ -78,7 +66,11 @@ interface Props {
   describe: (week: Week) => string
 }
 
-/** One column per training week on a shared value axis, with hover and keyboard tooltips. */
+/**
+ * One column per training week on a shared value axis, with hover and keyboard tooltips.
+ * The style follows `example/image.png`: no gridlines, a single vertical axis line, bold tick and
+ * `W1` week labels, and wide square columns over a faint track.
+ */
 export function ColumnChart({
   title,
   legend,
@@ -87,7 +79,6 @@ export function ColumnChart({
   maxValue,
   tickStep,
   formatTick = String,
-  variant = 'grid',
   secondaryAxis,
   renderColumn,
   renderOverlay,
@@ -98,15 +89,14 @@ export function ColumnChart({
 }: Props) {
   const [active, setActive] = useState<number>()
 
-  const isTrack = variant === 'track'
   const stripHeight = groups?.length ? GROUP_STRIP_HEIGHT : 0
   const height = HEIGHT + stripHeight
   const margin = {
-    ...MARGIN[variant],
-    top: MARGIN[variant].top + stripHeight,
-    right: MARGIN[variant].right + (secondaryAxis ? SECONDARY_AXIS_WIDTH : 0),
+    ...MARGIN,
+    top: MARGIN.top + stripHeight,
+    right: MARGIN.right + SECONDARY_AXIS_WIDTH,
   }
-  const step = tickStep ?? (isTrack ? roundUp(maxValue / 2) : 20)
+  const step = tickStep ?? roundUp(maxValue / 2)
   const steps = Math.max(1, Math.ceil(maxValue / step))
   const top = steps * step
   const ticks = Array.from({ length: steps + 1 }, (_, i) => i * step)
@@ -121,10 +111,11 @@ export function ColumnChart({
   const y: YScale = (value) => margin.top + plotHeight * (1 - value / top)
   const y2: YScale = (value) => margin.top + plotHeight * (1 - value / top2)
   const xs = weeks.map((_, i) => x(i))
+  const columnWidth = band * COLUMN_SHARE
   const seriesY = secondaryAxis ? y2 : y
 
   return (
-    <figure className={`column-chart ${variant}`}>
+    <figure className="column-chart">
       <figcaption>
         <span className="column-chart-title">{title}</span>
         <span className="chart-legend">{legend}</span>
@@ -139,9 +130,9 @@ export function ColumnChart({
                   key={group.first}
                   className="group-shade"
                   x={x(group.first) - band / 2}
-                  y={MARGIN[variant].top - 12}
+                  y={MARGIN.top - 12}
                   width={(group.last - group.first + 1) * band}
-                  height={y(0) - MARGIN[variant].top + 12}
+                  height={y(0) - MARGIN.top + 12}
                   rx={6}
                 />
               ),
@@ -152,16 +143,15 @@ export function ColumnChart({
               label={group.label}
               left={x(group.first) - band / 2}
               width={(group.last - group.first + 1) * band}
-              y={MARGIN[variant].top - 8}
+              y={MARGIN.top - 8}
               height={stripHeight - 8}
             />
           ))}
           {ticks.map((value, i) => (
             <g key={value}>
-              {!isTrack && <line className="grid" x1={margin.left} x2={WIDTH - margin.right} y1={y(value)} y2={y(value)} />}
               <text
                 className="axis-label"
-                x={margin.left - (isTrack ? 16 : 8)}
+                x={margin.left - 16}
                 y={y(value)}
                 textAnchor="end"
                 dominantBaseline="middle"
@@ -171,7 +161,7 @@ export function ColumnChart({
               {secondaryAxis && (
                 <text
                   className="axis-label secondary"
-                  x={WIDTH - margin.right + (isTrack ? 16 : 8)}
+                  x={WIDTH - margin.right + 16}
                   y={y(value)}
                   textAnchor="start"
                   dominantBaseline="middle"
@@ -181,21 +171,23 @@ export function ColumnChart({
               )}
             </g>
           ))}
-          {isTrack && <line className="axis" x1={margin.left - 6} x2={margin.left - 6} y1={y(top)} y2={y(0)} />}
-          {isTrack && secondaryAxis && (
+          <line className="axis" x1={margin.left - 6} x2={margin.left - 6} y1={y(top)} y2={y(0)} />
+          {secondaryAxis && (
             <line className="axis" x1={WIDTH - margin.right + 6} x2={WIDTH - margin.right + 6} y1={y(top)} y2={y(0)} />
-          )}
-          {!isTrack && (
-            <text className="axis-label" x={margin.left - 8} y={height - 6} textAnchor="end">
-              km
-            </text>
           )}
           {renderUnderlay && <g className="underlay">{renderUnderlay(xs, seriesY)}</g>}
           {weeks.map((week, i) => (
             <g key={week.start} className={i === active ? 'week active' : 'week'}>
-              {renderColumn(week, x(i), y, { top, band })}
+              <rect
+                className="column-track"
+                x={x(i) - columnWidth / 2}
+                y={y(top)}
+                width={columnWidth}
+                height={y(0) - y(top)}
+              />
+              {renderColumn(week, y, { left: x(i) - columnWidth / 2, width: columnWidth })}
               <text className="axis-label" x={x(i)} y={height - 8} textAnchor="middle">
-                {isTrack ? `W${week.number}` : week.number}
+                W{week.number}
               </text>
             </g>
           ))}

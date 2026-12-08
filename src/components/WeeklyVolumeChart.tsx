@@ -9,9 +9,6 @@ import { midpoint } from '../plan/volume'
 import { ColumnChart, type YScale } from './ColumnChart'
 import './WeeklyVolumeChart.css'
 
-// Share of each week's band taken by its column.
-const COLUMN_SHARE = 0.55
-
 function formatLoad(range: Range): string {
   const [min, max] = [Math.round(range.min), Math.round(range.max)]
   return min === max ? `${min}` : `${min}–${max}`
@@ -24,7 +21,7 @@ interface Props {
 }
 
 /**
- * Weekly training load as columns (solid to the low end, lighter to the high end, faint track above),
+ * Weekly training load as columns (solid to the low end, lighter to the high end),
  * with weekly distance as a line on its own axis, drawn like Strava's distance graph: the line and
  * markers over the columns, its fading area behind them.
  */
@@ -37,7 +34,6 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
   return (
     <ColumnChart
       title="Weekly load and distance"
-      variant="track"
       legend={
         <>
           <span>
@@ -56,13 +52,10 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
       maxValue={Math.max(...loads.map((load) => load.max))}
       groups={phaseGroups(weeks)}
       secondaryAxis={{ maxValue: Math.max(...distances), formatTick: (km) => `${km}KM` }}
-      renderColumn={(week, cx, y, { top, band }) => {
-        const width = band * COLUMN_SHARE
-        const left = cx - width / 2
+      renderColumn={(week, y, { left, width }) => {
         const { min, max } = loads[week.number - 1]
         return (
           <>
-            <rect className="volume-track" x={left} y={y(top)} width={width} height={y(0) - y(top)} />
             <rect className="volume-range" x={left} y={y(max)} width={width} height={y(min) - y(max)} />
             <rect className="volume-min" x={left} y={y(min)} width={width} height={y(0) - y(min)} />
           </>
