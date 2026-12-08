@@ -71,7 +71,7 @@ interface Props {
   renderOverlay?: (xs: number[], y: YScale, active: number | undefined) => ReactNode
   /** Like `renderOverlay`, but drawn behind the columns. */
   renderUnderlay?: (xs: number[], y: YScale) => ReactNode
-  /** Labelled runs of weeks drawn as a strip above the plot. */
+  /** Labelled runs of weeks drawn as a strip above the plot, with every other run shaded. */
   groups?: ColumnGroup[]
   renderTooltip: (week: Week) => ReactNode
   /** Text alternative for a week's column. */
@@ -131,6 +131,21 @@ export function ColumnChart({
       </figcaption>
       <div className="column-chart-plot">
         <svg viewBox={`0 0 ${WIDTH} ${height}`} role="group" aria-label={ariaLabel}>
+          {/* Every other group gets a shaded background, from its label down to the baseline. */}
+          {groups?.map(
+            (group, i) =>
+              i % 2 === 1 && (
+                <rect
+                  key={group.first}
+                  className="group-shade"
+                  x={x(group.first) - band / 2}
+                  y={MARGIN[variant].top - 12}
+                  width={(group.last - group.first + 1) * band}
+                  height={y(0) - MARGIN[variant].top + 12}
+                  rx={6}
+                />
+              ),
+          )}
           {groups?.map((group) => (
             <GroupLabel
               key={group.first}

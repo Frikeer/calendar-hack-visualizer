@@ -58,6 +58,8 @@ describe('phases', () => {
       <WeeklyVolumeChart plan={{ weeks }} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />,
     )
     expect(html.match(/class="group-band"/g)).toHaveLength(7)
+    // Every other phase is shaded: Recovery, Recovery, Race prep.
+    expect(html.match(/class="group-shade"/g)).toHaveLength(3)
     expect(html).toContain('>ENDURANCE</text>')
     expect(html).toContain('>RACE PREP</text>')
     // Single-week phases are too narrow for the full name; the full name stays in the title.

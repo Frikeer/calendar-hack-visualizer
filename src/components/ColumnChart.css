@@ -123,3 +123,8 @@
   font-weight: 800;
   letter-spacing: 0.04em;
 }
+
+/* Grey background for every other group: dark grey on the dark theme, light grey on the light theme. */
+.column-chart .group-shade {
+  fill: color-mix(in srgb, var(--text) 10%, transparent);
+}
