@@ -2,12 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   DEFAULT_LOAD_WEIGHTS,
   DEFAULT_PACES,
-  loadChartView,
   loadLoadWeights,
   loadPaces,
   parsePace,
   parseWeight,
-  saveChartView,
   saveLoadWeights,
   savePaces,
 } from './settings'
@@ -77,19 +75,5 @@ describe('stored settings', () => {
     expect(loadLoadWeights()).toEqual({ ...DEFAULT_LOAD_WEIGHTS, threshold: 4.5 })
     expect(loadPaces()).toEqual(DEFAULT_PACES)
     expect(Object.keys(store)).toEqual(['loadWeights'])
-  })
-
-  it('remembers the chosen chart, defaulting to load', () => {
-    stubStorage()
-    expect(loadChartView()).toBe('load')
-    saveChartView('intensity')
-    expect(loadChartView()).toBe('intensity')
-
-    stubStorage({ chartView: 'something else' })
-    expect(loadChartView()).toBe('load')
-
-    vi.stubGlobal('localStorage', undefined)
-    expect(loadChartView()).toBe('load')
-    expect(() => saveChartView('load')).not.toThrow()
   })
 })

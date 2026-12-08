@@ -42,7 +42,7 @@ export function PaceSettings({ paces, weights, onPacesChange, onWeightsChange }:
           return (
             <div key={intensity} className="pace-input">
               <span className="pace-label">
-                <span className="swatch" style={{ background: color }} />
+                <span className="key" style={{ background: color }} />
                 {label}
               </span>
               <SettingInput

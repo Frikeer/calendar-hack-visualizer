@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChartSwitcher } from './components/ChartSwitcher'
+import { ChartSwitcher, type ChartView } from './components/ChartSwitcher'
 import { FileLoader } from './components/FileLoader'
 import { PaceSettings } from './components/PaceSettings'
 import { PlanView } from './components/PlanView'
@@ -9,15 +9,7 @@ import { loadPlan } from './plan/load'
 import type { Paces } from './plan/duration'
 import type { LoadWeights } from './plan/trainingLoad'
 import type { Plan } from './plan/model'
-import {
-  loadChartView,
-  loadLoadWeights,
-  loadPaces,
-  saveChartView,
-  saveLoadWeights,
-  savePaces,
-  type ChartView,
-} from './settings'
+import { loadLoadWeights, loadPaces, saveLoadWeights, savePaces } from './settings'
 
 interface Loaded {
   plan: Plan
@@ -29,12 +21,7 @@ function App() {
   const [error, setError] = useState<string>()
   const [paces, setPaces] = useState<Paces>(loadPaces)
   const [weights, setWeights] = useState<LoadWeights>(loadLoadWeights)
-  const [chartView, setChartView] = useState<ChartView>(loadChartView)
-
-  function handleChartViewChange(next: ChartView) {
-    setChartView(next)
-    saveChartView(next)
-  }
+  const [chartView, setChartView] = useState<ChartView>('load')
 
   function handlePacesChange(next: Paces) {
     setPaces(next)
@@ -71,7 +58,7 @@ function App() {
       {error && <p className="error">{error}</p>}
       {loaded ? (
         <>
-          <ChartSwitcher view={chartView} onChange={handleChartViewChange}>
+          <ChartSwitcher view={chartView} onChange={setChartView}>
             {chartView === 'load' ? (
               <WeeklyVolumeChart plan={loaded.plan} paces={paces} weights={weights} />
             ) : (
@@ -87,7 +74,7 @@ function App() {
           <PlanView plan={loaded.plan} paces={paces} />
         </>
       ) : (
-        <FileLoader onLoad={handleLoad} />
+        <FileLoader onLoad={handleLoad} onError={setError} />
       )}
     </main>
   )
