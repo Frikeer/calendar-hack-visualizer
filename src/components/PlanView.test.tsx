@@ -8,8 +8,15 @@ import { PlanView } from './PlanView'
 describe('PlanView', () => {
   const html = renderToStaticMarkup(<PlanView plan={loadPlan(examplePlan)} paces={DEFAULT_PACES} />)
 
-  it('renders one row per week plus the header', () => {
+  it('renders one row per week plus the header, without a Total column', () => {
     expect(html.match(/<tr>/g)).toHaveLength(1 + 18)
+    expect(html).not.toContain('<th>Total</th>')
+  })
+
+  it('shows the week totals under the week name and start date', () => {
+    expect(html).toContain(
+      '<th scope="row" class="week-label"><div>Week 1</div><div class="muted">Jan 25</div><div class="week-summary"><div class="week-km">50–57 km</div>',
+    )
   })
 
   it('groups weeks by phase with a heading and shades every other phase', () => {

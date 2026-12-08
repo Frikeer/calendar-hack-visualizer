@@ -22,7 +22,6 @@ export function PlanView({ plan, paces }: { plan: Plan; paces: Paces }) {
               {weekdays.map((day) => (
                 <th key={day}>{day}</th>
               ))}
-              <th>Total</th>
             </tr>
           </thead>
           {sections(plan.weeks).map(({ group, shaded, weeks }) => (
@@ -72,7 +71,7 @@ function PhaseHeading({ group }: { group: PhaseGroup }) {
   const weeks = group.first === group.last ? `Week ${group.first + 1}` : `Weeks ${group.first + 1}–${group.last + 1}`
   return (
     <tr className="phase-heading">
-      <th colSpan={9} scope="rowgroup">
+      <th colSpan={8} scope="rowgroup">
         {group.label} <span className="muted">{weeks}</span>
       </th>
     </tr>
@@ -85,17 +84,17 @@ function WeekRow({ week, paces }: { week: Week; paces: Paces }) {
       <th scope="row" className="week-label">
         <div>{week.label}</div>
         <div className="muted">{formatDate(week.start)}</div>
+        <div className="week-summary">
+          <div className="week-km">{formatKm(week.totalKm)}</div>
+          <div className="week-time">{formatDuration(weekDuration(week, paces))}</div>
+          {week.plannedKm && <div className="muted">plan {formatKm(week.plannedKm)}</div>}
+        </div>
       </th>
       {week.days.map((activity, i) => (
         <td key={i}>
           {activity ? <ActivityCell activity={activity} paces={paces} /> : <span className="muted">{formatDate(addDays(week.start, i))}</span>}
         </td>
       ))}
-      <td className="week-total">
-        <div>{formatKm(week.totalKm)}</div>
-        <div className="week-time">{formatDuration(weekDuration(week, paces))}</div>
-        {week.plannedKm && <div className="muted">plan {formatKm(week.plannedKm)}</div>}
-      </td>
     </tr>
   )
 }

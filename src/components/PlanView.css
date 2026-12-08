@@ -64,9 +64,8 @@
   padding-bottom: 10px;
 }
 
-.plan thead th:first-child,
-.plan thead th:last-child {
-  width: 110px;
+.plan thead th:first-child {
+  width: 120px;
 }
 
 .plan td,
@@ -76,20 +75,24 @@
   font-weight: normal;
 }
 
-.week-label div:first-child {
+.week-label > div:first-child {
   font-weight: 600;
 }
 
-.plan .week-label,
-.plan .week-total {
+.plan .week-label {
   padding: 8px;
 }
 
-.week-total div:first-child {
+/* Week totals under the week name and start date. */
+.week-summary {
+  margin-top: 8px;
+}
+
+.week-km {
   font-weight: 600;
 }
 
-.plan td:not(.week-total) > .muted {
+.plan td > .muted {
   display: block;
   padding: 6px;
 }
