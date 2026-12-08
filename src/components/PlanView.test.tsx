@@ -10,6 +10,24 @@ describe('PlanView', () => {
 
   it('renders one row per week plus the header', () => {
     expect(html.match(/<tr>/g)).toHaveLength(1 + 18)
+  })
+
+  it('groups weeks by phase with a heading and shades every other phase', () => {
+    expect(html.match(/<tbody/g)).toHaveLength(7)
+    expect(html.match(/<tr class="phase-heading">/g)).toHaveLength(7)
+    expect(html).toContain('Endurance <span class="muted">Weeks 1–5</span>')
+    expect(html).toContain('Recovery <span class="muted">Week 6</span>')
+    expect(html).toContain('Taper <span class="muted">Weeks 16–18</span>')
+    // Recovery, Recovery and Race prep, as in the weekly chart.
+    expect(html.match(/<tbody class="phase-shaded">/g)).toHaveLength(3)
+  })
+
+  it('puts weeks without a phase in a plain section', () => {
+    const plan = loadPlan(examplePlan)
+    const weeks = plan.weeks.map((w, i) => (i < 2 ? { ...w, phase: undefined } : w))
+    const plain = renderToStaticMarkup(<PlanView plan={{ weeks }} paces={DEFAULT_PACES} />)
+    expect(plain).toContain('<tbody><tr><th scope="row" class="week-label"><div>Week 1</div>')
+    expect(plain).toContain('Endurance <span class="muted">Weeks 3–5</span>')
     expect(html).toContain('Week 18')
   })
 

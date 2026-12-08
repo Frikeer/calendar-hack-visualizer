@@ -3,6 +3,7 @@ import { addDays } from '../dates'
 import { formatDate, formatDuration, formatKm, formatWeekday } from '../format'
 import { activityDuration, weekDuration, type Paces } from '../plan/duration'
 import type { Activity, Plan, Week } from '../plan/model'
+import { phaseGroups, type PhaseGroup } from '../plan/phases'
 import { INTENSITIES } from './intensities'
 import './PlanView.css'
 
@@ -24,14 +25,57 @@ export function PlanView({ plan, paces }: { plan: Plan; paces: Paces }) {
               <th>Total</th>
             </tr>
           </thead>
-          <tbody>
-            {plan.weeks.map((week) => (
-              <WeekRow key={week.start} week={week} paces={paces} />
-            ))}
-          </tbody>
+          {sections(plan.weeks).map(({ group, shaded, weeks }) => (
+            <tbody key={weeks[0].start} className={shaded ? 'phase-shaded' : undefined}>
+              {group && <PhaseHeading group={group} />}
+              {weeks.map((week) => (
+                <WeekRow key={week.start} week={week} paces={paces} />
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
     </section>
+  )
+}
+
+interface Section {
+  /** The phase these weeks belong to; undefined for weeks without one. */
+  group?: PhaseGroup
+  /** Every other phase is shaded, matching the weekly chart. */
+  shaded: boolean
+  weeks: Week[]
+}
+
+/** Splits the weeks into one section per phase, plus sections for any runs of weeks without a phase. */
+function sections(weeks: Week[]): Section[] {
+  const groups = phaseGroups(weeks)
+  const result: Section[] = []
+  let i = 0
+  while (i < weeks.length) {
+    const index = groups.findIndex((g) => g.first === i)
+    if (index >= 0) {
+      const group = groups[index]
+      result.push({ group, shaded: index % 2 === 1, weeks: weeks.slice(i, group.last + 1) })
+      i = group.last + 1
+    } else {
+      let end = i + 1
+      while (end < weeks.length && !groups.some((g) => g.first === end)) end++
+      result.push({ shaded: false, weeks: weeks.slice(i, end) })
+      i = end
+    }
+  }
+  return result
+}
+
+function PhaseHeading({ group }: { group: PhaseGroup }) {
+  const weeks = group.first === group.last ? `Week ${group.first + 1}` : `Weeks ${group.first + 1}–${group.last + 1}`
+  return (
+    <tr className="phase-heading">
+      <th colSpan={9} scope="rowgroup">
+        {group.label} <span className="muted">{weeks}</span>
+      </th>
+    </tr>
   )
 }
 
