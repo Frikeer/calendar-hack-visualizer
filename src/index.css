@@ -98,3 +98,10 @@ h1 {
   background: color-mix(in srgb, #e11d48 12%, transparent);
   color: #e11d48;
 }
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}

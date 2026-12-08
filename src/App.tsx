@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { FileLoader } from './components/FileLoader'
+import { PaceSettings } from './components/PaceSettings'
 import { PlanView } from './components/PlanView'
 import { VolumeByIntensityChart } from './components/VolumeByIntensityChart'
 import { WeeklyVolumeChart } from './components/WeeklyVolumeChart'
 import { loadPlan } from './plan/load'
+import type { Paces } from './plan/duration'
 import type { Plan } from './plan/model'
+import { loadPaces, savePaces } from './paces'
 
 interface Loaded {
   plan: Plan
@@ -14,6 +17,12 @@ interface Loaded {
 function App() {
   const [loaded, setLoaded] = useState<Loaded>()
   const [error, setError] = useState<string>()
+  const [paces, setPaces] = useState<Paces>(loadPaces)
+
+  function handlePacesChange(next: Paces) {
+    setPaces(next)
+    savePaces(next)
+  }
 
   function handleLoad(icsText: string, fileName: string) {
     try {
@@ -42,7 +51,8 @@ function App() {
         <>
           <WeeklyVolumeChart plan={loaded.plan} />
           <VolumeByIntensityChart plan={loaded.plan} />
-          <PlanView plan={loaded.plan} />
+          <PaceSettings paces={paces} onChange={handlePacesChange} />
+          <PlanView plan={loaded.plan} paces={paces} />
         </>
       ) : (
         <FileLoader onLoad={handleLoad} />

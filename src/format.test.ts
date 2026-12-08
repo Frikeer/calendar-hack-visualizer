@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatKm, formatWeekday } from './format'
+import { formatDate, formatDuration, formatKm, formatPace, formatWeekday } from './format'
 
 describe('formatKm', () => {
   it('formats ranges and single distances', () => {
@@ -16,5 +16,20 @@ describe('dates', () => {
   it('formats ISO dates without shifting time zones', () => {
     expect(formatDate('2027-01-25')).toBe('Jan 25')
     expect(formatWeekday('2027-01-25')).toBe('Mon')
+  })
+})
+
+describe('formatPace', () => {
+  it('formats seconds per km as min:sec', () => {
+    expect(formatPace(330)).toBe('5:30')
+    expect(formatPace(245)).toBe('4:05')
+  })
+})
+
+describe('formatDuration', () => {
+  it('formats minutes as h:mm', () => {
+    expect(formatDuration({ min: 65, max: 75.4 })).toBe('1:05–1:15 h')
+    expect(formatDuration({ min: 36, max: 36.2 })).toBe('0:36 h')
+    expect(formatDuration({ min: 0, max: 0 })).toBe('0:00 h')
   })
 })
