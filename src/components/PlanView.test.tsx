@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import examplePlan from '../../example/plan.ics?raw'
 import { loadPlan } from '../plan/load'
-import { DEFAULT_PACES } from '../paces'
+import { DEFAULT_PACES } from '../settings'
 import { PlanView } from './PlanView'
 
 describe('PlanView', () => {

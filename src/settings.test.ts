@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_PACES, loadPaces, parsePace, savePaces } from './paces'
+import {
+  DEFAULT_LOAD_WEIGHTS,
+  DEFAULT_PACES,
+  loadLoadWeights,
+  loadPaces,
+  parsePace,
+  parseWeight,
+  saveLoadWeights,
+  savePaces,
+} from './settings'
 
 describe('parsePace', () => {
   it('reads min:sec per km', () => {
@@ -14,7 +23,21 @@ describe('parsePace', () => {
   })
 })
 
-describe('loadPaces / savePaces', () => {
+describe('parseWeight', () => {
+  it('reads whole and decimal weights from 0 to 20', () => {
+    expect(parseWeight('4')).toBe(4)
+    expect(parseWeight(' 2.5 ')).toBe(2.5)
+    expect(parseWeight('0')).toBe(0)
+  })
+
+  it('rejects anything else', () => {
+    for (const text of ['', '-1', 'abc', '2,5', '21']) {
+      expect(parseWeight(text)).toBeUndefined()
+    }
+  })
+})
+
+describe('stored settings', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   function stubStorage(initial: Record<string, string> = {}) {
@@ -44,5 +67,13 @@ describe('loadPaces / savePaces', () => {
     vi.stubGlobal('localStorage', undefined)
     expect(loadPaces()).toEqual(DEFAULT_PACES)
     expect(() => savePaces(DEFAULT_PACES)).not.toThrow()
+  })
+
+  it('stores load weights separately from paces', () => {
+    const store = stubStorage()
+    saveLoadWeights({ ...DEFAULT_LOAD_WEIGHTS, threshold: 4.5 })
+    expect(loadLoadWeights()).toEqual({ ...DEFAULT_LOAD_WEIGHTS, threshold: 4.5 })
+    expect(loadPaces()).toEqual(DEFAULT_PACES)
+    expect(Object.keys(store)).toEqual(['loadWeights'])
   })
 })

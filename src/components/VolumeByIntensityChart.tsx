@@ -35,7 +35,7 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
       ))}
       ariaLabel="Weekly volume in km per intensity"
       weeks={weeks}
-      maxKm={Math.max(...weeks.map((w) => midpoint(w.totalKm)))}
+      maxValue={Math.max(...weeks.map((w) => midpoint(w.totalKm)))}
       renderColumn={(week, cx, y) => <Stack segments={stackedVolume(week)} cx={cx} y={y} />}
       renderTooltip={(week) => (
         <>

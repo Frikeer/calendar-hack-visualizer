@@ -45,6 +45,16 @@
   color: var(--text-muted);
 }
 
+.weight-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weight-input input {
+  width: 4.5em;
+}
+
 .pace-input input {
   width: 100%;
   box-sizing: border-box;

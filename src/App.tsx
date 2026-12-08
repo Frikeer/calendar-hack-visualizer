@@ -6,8 +6,9 @@ import { VolumeByIntensityChart } from './components/VolumeByIntensityChart'
 import { WeeklyVolumeChart } from './components/WeeklyVolumeChart'
 import { loadPlan } from './plan/load'
 import type { Paces } from './plan/duration'
+import type { LoadWeights } from './plan/trainingLoad'
 import type { Plan } from './plan/model'
-import { loadPaces, savePaces } from './paces'
+import { loadLoadWeights, loadPaces, saveLoadWeights, savePaces } from './settings'
 
 interface Loaded {
   plan: Plan
@@ -19,9 +20,16 @@ function App() {
   const [error, setError] = useState<string>()
   const [paces, setPaces] = useState<Paces>(loadPaces)
 
+  const [weights, setWeights] = useState<LoadWeights>(loadLoadWeights)
+
   function handlePacesChange(next: Paces) {
     setPaces(next)
     savePaces(next)
+  }
+
+  function handleWeightsChange(next: LoadWeights) {
+    setWeights(next)
+    saveLoadWeights(next)
   }
 
   function handleLoad(icsText: string, fileName: string) {
@@ -49,9 +57,14 @@ function App() {
       {error && <p className="error">{error}</p>}
       {loaded ? (
         <>
-          <WeeklyVolumeChart plan={loaded.plan} />
+          <WeeklyVolumeChart plan={loaded.plan} paces={paces} weights={weights} />
           <VolumeByIntensityChart plan={loaded.plan} />
-          <PaceSettings paces={paces} onChange={handlePacesChange} />
+          <PaceSettings
+            paces={paces}
+            weights={weights}
+            onPacesChange={handlePacesChange}
+            onWeightsChange={handleWeightsChange}
+          />
           <PlanView plan={loaded.plan} paces={paces} />
         </>
       ) : (
