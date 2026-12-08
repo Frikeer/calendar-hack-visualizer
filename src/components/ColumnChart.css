@@ -124,7 +124,13 @@
   letter-spacing: 0.04em;
 }
 
-/* Grey background for every other group: dark grey on the dark theme, light grey on the light theme. */
+/* Grey background for every other group: light grey on the light theme, a faint dark grey on the dark theme. */
 .column-chart .group-shade {
   fill: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .column-chart .group-shade {
+    fill: color-mix(in srgb, var(--text) 7%, transparent);
+  }
 }
