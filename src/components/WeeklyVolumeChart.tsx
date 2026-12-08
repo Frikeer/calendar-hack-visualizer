@@ -1,37 +1,49 @@
 import { formatDate, formatKm } from '../format'
-import type { Range } from '../plan/activity'
 import type { Plan, Week } from '../plan/model'
-import { BAR_WIDTH, ColumnChart, type YScale } from './ColumnChart'
+import { ColumnChart } from './ColumnChart'
 import './WeeklyVolumeChart.css'
 
-const CAP_WIDTH = 10
+// Share of each week's band taken by its column.
+const COLUMN_SHARE = 0.55
+
+/** The planned range when Calendar Hack gives one, otherwise the sum of the daily workouts. */
+function weekRange(week: Week) {
+  return week.plannedKm ?? week.totalKm
+}
 
 export function WeeklyVolumeChart({ plan }: { plan: Plan }) {
   const { weeks } = plan
-  const maxKm = Math.max(...weeks.map((w) => Math.max(w.totalKm.max, w.plannedKm?.max ?? 0)))
+  const maxKm = Math.max(...weeks.map((w) => weekRange(w).max))
 
   return (
     <ColumnChart
       title="Weekly volume"
+      variant="track"
       legend={
         <>
           <span>
-            <span className="key key-planned" /> Planned range
+            <span className="key key-min" /> Planned, low end
           </span>
           <span>
-            <span className="key key-summed" /> Sum of daily workouts
+            <span className="key key-range" /> Up to high end
           </span>
         </>
       }
-      ariaLabel="Weekly volume in km per training week"
+      ariaLabel="Planned weekly volume in km per training week"
       weeks={weeks}
       maxKm={maxKm}
-      renderColumn={(week, cx, y) => (
-        <>
-          {week.plannedKm && <RangeBar range={week.plannedKm} cx={cx} y={y} />}
-          <SummedRange range={week.totalKm} cx={cx} y={y} />
-        </>
-      )}
+      renderColumn={(week, cx, y, { topKm, band }) => {
+        const width = band * COLUMN_SHARE
+        const left = cx - width / 2
+        const { min, max } = weekRange(week)
+        return (
+          <>
+            <rect className="volume-track" x={left} y={y(topKm)} width={width} height={y(0) - y(topKm)} />
+            <rect className="volume-range" x={left} y={y(max)} width={width} height={y(min) - y(max)} />
+            <rect className="volume-min" x={left} y={y(min)} width={width} height={y(0) - y(min)} />
+          </>
+        )
+      }}
       renderTooltip={(week) => (
         <>
           <div className="muted">
@@ -49,22 +61,6 @@ export function WeeklyVolumeChart({ plan }: { plan: Plan }) {
       )}
       describe={describe}
     />
-  )
-}
-
-function RangeBar({ range, cx, y }: { range: Range; cx: number; y: YScale }) {
-  const top = y(range.max)
-  return <rect className="planned" x={cx - BAR_WIDTH / 2} y={top} width={BAR_WIDTH} height={Math.max(y(range.min) - top, 2)} rx={4} />
-}
-
-function SummedRange({ range, cx, y }: { range: Range; cx: number; y: YScale }) {
-  const [top, bottom] = [y(range.max), y(range.min)]
-  return (
-    <g className="summed">
-      <line x1={cx} x2={cx} y1={top} y2={bottom} />
-      <line x1={cx - CAP_WIDTH / 2} x2={cx + CAP_WIDTH / 2} y1={top} y2={top} />
-      <line x1={cx - CAP_WIDTH / 2} x2={cx + CAP_WIDTH / 2} y1={bottom} y2={bottom} />
-    </g>
   )
 }
 

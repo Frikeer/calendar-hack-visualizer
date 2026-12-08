@@ -93,3 +93,21 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Track variant: bold uppercase labels and a single vertical axis line instead of gridlines. */
+.column-chart.track .axis-label {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.column-chart.track .axis {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+@media (max-width: 700px) {
+  .column-chart.track .axis-label {
+    font-size: 16px;
+  }
+}
