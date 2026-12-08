@@ -73,9 +73,9 @@
 .activity {
   height: 100%;
   padding: 6px;
-  border-left: 3px solid var(--type-color);
+  border-left: 3px solid var(--intensity-color);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--type-color) 14%, transparent);
+  background: color-mix(in srgb, var(--intensity-color) 14%, transparent);
 }
 
 .activity-title {
@@ -89,4 +89,13 @@
 
 .muted {
   color: var(--text-muted);
+}
+
+.plan-note {
+  margin: -8px 0 12px;
+  font-size: 0.8rem;
+}
+
+.week-volume-row td {
+  padding-top: 8px;
 }

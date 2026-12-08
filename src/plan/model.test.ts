@@ -7,33 +7,38 @@ import { buildPlan } from './model'
 describe('buildPlan', () => {
   const plan = buildPlan(parseIcs(examplePlan))
 
-  it('groups the example plan into weeks', () => {
-    expect(plan.weeks).toHaveLength(19)
-    expect(plan.weeks.map((w) => w.number)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1))
-    expect(plan.weeks.at(-1)?.label).toBe('Final Training Week!')
+  it('groups the example plan into weeks numbered by position', () => {
+    expect(plan.weeks).toHaveLength(18)
+    expect(plan.weeks.map((w) => w.number)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1))
+    // The file's first week is Calendar Hack's "Training Week 2"; its last is "Final Training Week!".
+    expect(plan.weeks[0].label).toBe('Week 1')
+    expect(plan.weeks.at(-1)?.label).toBe('Week 18')
   })
 
   it('places every activity in a week', () => {
     const activities = plan.weeks.flatMap((w) => w.days.filter((d) => d !== undefined))
-    expect(activities).toHaveLength(145 - 19)
+    expect(activities).toHaveLength(143 - 18)
   })
 
-  it('handles the partial first week', () => {
-    const [week1] = plan.weeks
-    expect(week1).toMatchObject({ label: 'Training Week 1', start: '2027-01-18', plannedKm: undefined })
-    expect(week1.days.slice(0, 6)).toEqual(Array(6).fill(undefined))
-    expect(week1.days[6]).toMatchObject({ date: '2027-01-24', type: 'rest' })
+  it('handles a partial week without a planned distance', () => {
+    const [week] = buildPlan([
+      event('Training Week 1', '2027-01-18', '2027-01-25'),
+      event('Rest or cross-train', '2027-01-24', '2027-01-25'),
+    ]).weeks
+    expect(week).toMatchObject({ label: 'Week 1', start: '2027-01-18', plannedKm: undefined, totalKm: { min: 0, max: 0 } })
+    expect(week.days.slice(0, 6)).toEqual(Array(6).fill(undefined))
+    expect(week.days[6]).toMatchObject({ date: '2027-01-24', type: 'rest' })
   })
 
   it('reads planned and summed volume', () => {
-    const week2 = plan.weeks[1]
-    expect(week2.label).toBe('Training Week 2')
-    expect(week2.plannedKm).toEqual({ min: 49.9, max: 57.9 })
-    expect(week2.totalKm).toEqual({ min: 50, max: 57 })
-    expect(week2.days[0]).toMatchObject({
+    const [week1] = plan.weeks
+    expect(week1.plannedKm).toEqual({ min: 49.9, max: 57.9 })
+    expect(week1.totalKm).toEqual({ min: 50, max: 57 })
+    expect(week1.days[0]).toMatchObject({
       date: '2027-01-25',
       title: 'LT 13-14 km with 20-25 minutes at LT pace',
       type: 'lactate-threshold',
+      intensity: 'threshold',
       distanceKm: { min: 13, max: 14 },
     })
   })

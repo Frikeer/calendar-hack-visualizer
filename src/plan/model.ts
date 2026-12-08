@@ -1,12 +1,21 @@
 import { addDays, daysBetween } from '../dates'
 import type { RawEvent } from '../ics/parse'
-import { classifyActivity, parseDistance, parseWeekDistance, type ActivityType, type Range } from './activity'
+import {
+  classifyActivity,
+  intensityOf,
+  parseDistance,
+  parseWeekDistance,
+  type ActivityType,
+  type Intensity,
+  type Range,
+} from './activity'
 
 export interface Activity {
   uid: string
   date: string
   title: string
   type: ActivityType
+  intensity: Intensity
   /** Undefined when the title has no recognisable distance. */
   distanceKm?: Range
 }
@@ -14,7 +23,7 @@ export interface Activity {
 export interface Week {
   /** 1-based position in the plan. */
   number: number
-  /** Week title without the distance, e.g. `Training Week 2`. */
+  /** `Week N` by position; Calendar Hack's own week numbers are ignored, since a plan may not start at its week 1. */
   label: string
   /** First day of the week (ISO date). */
   start: string
@@ -50,7 +59,7 @@ export function buildPlan(events: RawEvent[]): Plan {
   weekEvents.sort((a, b) => a.start.localeCompare(b.start))
   const weeks: Week[] = weekEvents.map((event, i) => ({
     number: i + 1,
-    label: event.summary.replace(/\s*distance:.*$/i, ''),
+    label: `Week ${i + 1}`,
     start: event.start,
     days: Array<Activity | undefined>(DAYS_PER_WEEK).fill(undefined),
     plannedKm: parseWeekDistance(event.summary),
@@ -62,11 +71,13 @@ export function buildPlan(events: RawEvent[]): Plan {
     if (!week) throw new Error(`Activity "${event.summary}" on ${event.start} is outside every training week`)
     const day = daysBetween(week.start, event.start)
     if (week.days[day]) throw new Error(`More than one activity on ${event.start}`)
+    const type = classifyActivity(event.summary)
     const activity: Activity = {
       uid: event.uid,
       date: event.start,
       title: event.summary,
-      type: classifyActivity(event.summary),
+      type,
+      intensity: intensityOf(type),
       distanceKm: parseDistance(event.summary),
     }
     week.days[day] = activity

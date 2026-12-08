@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyActivity, parseDistance, parseWeekDistance } from './activity'
+import { classifyActivity, intensityOf, parseDistance, parseWeekDistance } from './activity'
 
 describe('classifyActivity', () => {
   it.each([
@@ -47,5 +47,21 @@ describe('parseWeekDistance', () => {
     expect(parseWeekDistance('Training Week 2 Distance: 49.9-57.9 km')).toEqual({ min: 49.9, max: 57.9 })
     expect(parseWeekDistance('Final Training Week! Distance: 67.9-76.0 km')).toEqual({ min: 67.9, max: 76 })
     expect(parseWeekDistance('Training Week 1')).toBeUndefined()
+  })
+})
+
+describe('intensityOf', () => {
+  it.each([
+    ['recovery', 'easy'],
+    ['general-aerobic', 'easy'],
+    ['medium-long', 'endurance'],
+    ['long', 'endurance'],
+    ['marathon-pace', 'marathon-pace'],
+    ['lactate-threshold', 'threshold'],
+    ['vo2max', 'speed'],
+    ['race', 'race'],
+    ['rest', 'rest'],
+  ] as const)('%s → %s', (type, intensity) => {
+    expect(intensityOf(type)).toBe(intensity)
   })
 })

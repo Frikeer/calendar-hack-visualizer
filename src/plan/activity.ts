@@ -62,3 +62,23 @@ export function parseWeekDistance(title: string): Range | undefined {
   const match = new RegExp(String.raw`distance:\s*${DISTANCE.source}`, 'i').exec(title)
   return match ? toRange(match) : undefined
 }
+
+/** Intensity groups used for display; several workout types share one. */
+export type Intensity = 'easy' | 'endurance' | 'marathon-pace' | 'threshold' | 'speed' | 'race' | 'other' | 'rest'
+
+const INTENSITY_BY_TYPE: Record<ActivityType, Intensity> = {
+  recovery: 'easy',
+  'general-aerobic': 'easy',
+  'medium-long': 'endurance',
+  long: 'endurance',
+  'marathon-pace': 'marathon-pace',
+  'lactate-threshold': 'threshold',
+  vo2max: 'speed',
+  race: 'race',
+  other: 'other',
+  rest: 'rest',
+}
+
+export function intensityOf(type: ActivityType): Intensity {
+  return INTENSITY_BY_TYPE[type]
+}
