@@ -10,7 +10,7 @@ export type ActivityType =
   | 'race'
   | 'other'
 
-/** A distance range in km; a single distance has `min === max`. */
+/** A range of km (or minutes, for durations); a single value has `min === max`. */
 export interface Range {
   min: number
   max: number

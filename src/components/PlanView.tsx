@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react'
 import { addDays } from '../dates'
-import { formatDate, formatKm, formatWeekday } from '../format'
+import { formatDate, formatDuration, formatKm, formatWeekday } from '../format'
+import { activityDuration, weekDuration, type Paces } from '../plan/duration'
 import type { Activity, Plan, Week } from '../plan/model'
 import { INTENSITIES } from './intensities'
 import { DailyVolumeLine } from './DailyVolumeLine'
 import './PlanView.css'
 
-export function PlanView({ plan }: { plan: Plan }) {
+export function PlanView({ plan, paces }: { plan: Plan; paces: Paces }) {
   const firstStart = plan.weeks[0].start
   const weekdays = Array.from({ length: 7 }, (_, i) => formatWeekday(addDays(firstStart, i)))
   // Shared scale for the daily volume lines, so days compare across the whole plan.
@@ -31,7 +32,7 @@ export function PlanView({ plan }: { plan: Plan }) {
           </thead>
           <tbody>
             {plan.weeks.map((week) => (
-              <WeekRow key={week.start} week={week} maxDailyKm={maxDailyKm} />
+              <WeekRow key={week.start} week={week} maxDailyKm={maxDailyKm} paces={paces} />
             ))}
           </tbody>
         </table>
@@ -40,7 +41,7 @@ export function PlanView({ plan }: { plan: Plan }) {
   )
 }
 
-function WeekRow({ week, maxDailyKm }: { week: Week; maxDailyKm: number }) {
+function WeekRow({ week, maxDailyKm, paces }: { week: Week; maxDailyKm: number; paces: Paces }) {
   return (
     <>
       <tr className="week-volume-row">
@@ -53,13 +54,14 @@ function WeekRow({ week, maxDailyKm }: { week: Week; maxDailyKm: number }) {
         </td>
         <td rowSpan={2} className="week-total">
           <div>{formatKm(week.totalKm)}</div>
+          <div className="week-time">{formatDuration(weekDuration(week, paces))}</div>
           {week.plannedKm && <div className="muted">plan {formatKm(week.plannedKm)}</div>}
         </td>
       </tr>
       <tr>
         {week.days.map((activity, i) => (
           <td key={i}>
-            {activity ? <ActivityCell activity={activity} /> : <span className="muted">{formatDate(addDays(week.start, i))}</span>}
+            {activity ? <ActivityCell activity={activity} paces={paces} /> : <span className="muted">{formatDate(addDays(week.start, i))}</span>}
           </td>
         ))}
       </tr>
@@ -67,8 +69,9 @@ function WeekRow({ week, maxDailyKm }: { week: Week; maxDailyKm: number }) {
   )
 }
 
-function ActivityCell({ activity }: { activity: Activity }) {
+function ActivityCell({ activity, paces }: { activity: Activity; paces: Paces }) {
   const { label, color } = INTENSITIES[activity.intensity]
+  const duration = activityDuration(activity, paces)
   return (
     <div className="activity" style={{ '--intensity-color': color } as CSSProperties} title={`${label}: ${activity.title}`}>
       <div className="activity-date muted">{formatDate(activity.date)}</div>
@@ -76,6 +79,7 @@ function ActivityCell({ activity }: { activity: Activity }) {
       {activity.distanceKm && activity.distanceKm.max > 0 && (
         <div className="activity-distance">{formatKm(activity.distanceKm)}</div>
       )}
+      {duration && duration.max > 0 && <div className="activity-time">{formatDuration(duration)}</div>}
     </div>
   )
 }

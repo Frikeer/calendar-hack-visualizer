@@ -14,12 +14,6 @@
   gap: 6px;
 }
 
-.swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-}
-
 .plan-scroll {
   overflow-x: auto;
 }
@@ -85,6 +79,11 @@
 
 .activity-distance {
   font-weight: 600;
+}
+
+.activity-time,
+.week-time {
+  font-variant-numeric: tabular-nums;
 }
 
 .muted {

@@ -23,6 +23,7 @@ Data flows one way: `.ics` text → `src/ics/parse.ts` (`parseIcs`, generic VEVE
 - Dates are ISO `YYYY-MM-DD` strings throughout, never `Date` objects; use the UTC helpers in `src/dates.ts` so all-day dates don't shift with the time zone.
 - Distances are `{min, max}` ranges (`Range` in `src/plan/activity.ts`), because Calendar Hack gives ranges like `13-14 km`. Workout type and distance are both parsed from the activity title there.
 - Workout types (`ActivityType`, parsed from titles) are grouped into intensities (`Intensity`: easy, endurance, marathon pace, threshold, speed, race) by `intensityOf` in `src/plan/activity.ts`. The UI colours and groups by intensity; names and colours live in `src/components/intensities.ts`. Their colour order was checked with a colour-blindness validator, so don't reorder them casually.
+- Training time: `src/plan/segments.ts` splits a workout into the efforts named in its title (`20-25 minutes at LT pace`, `23 km at marathon pace`, `5 x 1 km`, `8K-15K tune-up race`) plus a base intensity for the remaining distance; `src/plan/duration.ts` turns that into minutes using the user's paces (seconds per km per intensity). Paces are edited in `PaceSettings` and kept in `localStorage` via `src/paces.ts`.
 - Component tests render with `react-dom/server`'s `renderToStaticMarkup` (no DOM test library) against `example/plan.ics`, imported with `?raw`.
 
 ## Calendar Hack `.ics` format
