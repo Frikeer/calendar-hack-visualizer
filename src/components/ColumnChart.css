@@ -47,22 +47,29 @@
   overflow: visible;
 }
 
-.column-chart .grid {
-  stroke: var(--border);
-  stroke-width: 1;
-}
-
+/* Bold tick and week labels and a single vertical axis line, in the style of `example/image.png`. */
 .column-chart .axis-label {
-  fill: var(--text-muted);
-  font-size: 12px;
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-/* The SVG scales down with its container, so enlarge its text on narrow screens. */
+/* The SVG scales down with its container, so enlarge its text a little on narrow screens. */
 @media (max-width: 700px) {
   .column-chart .axis-label {
-    font-size: 20px;
+    font-size: 16px;
   }
+}
+
+.column-chart .axis {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+/* The faint track behind every column, up to the top of the axis. */
+.column-chart .column-track {
+  fill: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 .column-chart .week.active .axis-label {
@@ -94,20 +101,19 @@
   pointer-events: none;
 }
 
-/* Track variant: bold uppercase labels and a single vertical axis line instead of gridlines. */
-.column-chart.track .axis-label {
+/* Labelled groups of weeks (e.g. training phases) above the plot. */
+.column-chart .group-band {
+  fill: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.column-chart .group-label {
   fill: var(--text);
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
-.column-chart.track .axis {
-  stroke: var(--text);
-  stroke-width: 2;
-}
-
-@media (max-width: 700px) {
-  .column-chart.track .axis-label {
-    font-size: 16px;
-  }
+/* Grey background for every other group (`--phase-shade`, shared with the calendar). */
+.column-chart .group-shade {
+  fill: var(--phase-shade);
 }

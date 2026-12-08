@@ -1,4 +1,4 @@
-/* Three tones of the text colour: solid to the low end, lighter to the high end, a faint track above. */
+/* Two tones of the text colour over the shared track: solid to the low end, lighter to the high end. */
 .column-chart .volume-min,
 .key-min {
   fill: var(--text);
@@ -9,10 +9,6 @@
 .key-range {
   fill: color-mix(in srgb, var(--text) 45%, transparent);
   background: color-mix(in srgb, var(--text) 45%, transparent);
-}
-
-.column-chart .volume-track {
-  fill: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 .column-chart .week.active .volume-min {
@@ -71,6 +67,6 @@
   fill: var(--distance);
 }
 
-.column-chart.track .axis-label.secondary {
+.column-chart .axis-label.secondary {
   fill: var(--text-muted);
 }

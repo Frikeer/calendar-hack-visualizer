@@ -1,4 +1,4 @@
-import type { Intensity, Range } from './activity'
+import { sumRanges, type Intensity, type Range } from './activity'
 import { activityMinutes, type PacedIntensity, type Paces } from './duration'
 import type { Activity, Week } from './model'
 
@@ -17,22 +17,15 @@ function weightFor(intensity: Intensity, weights: LoadWeights): number {
 export function activityLoad(activity: Activity, paces: Paces, weights: LoadWeights): Range | undefined {
   const minutes = activityMinutes(activity, paces)
   if (!minutes) return undefined
-  const load = { min: 0, max: 0 }
-  for (const [intensity, range] of Object.entries(minutes) as [Intensity, Range][]) {
-    load.min += range.min * weightFor(intensity, weights)
-    load.max += range.max * weightFor(intensity, weights)
-  }
-  return load
+  return sumRanges(
+    (Object.entries(minutes) as [Intensity, Range][]).map(([intensity, { min, max }]) => {
+      const weight = weightFor(intensity, weights)
+      return { min: min * weight, max: max * weight }
+    }),
+  )
 }
 
 /** Total training load of a week. */
 export function weekLoad(week: Week, paces: Paces, weights: LoadWeights): Range {
-  const total = { min: 0, max: 0 }
-  for (const activity of week.days) {
-    const load = activity && activityLoad(activity, paces, weights)
-    if (!load) continue
-    total.min += load.min
-    total.max += load.max
-  }
-  return total
+  return sumRanges(week.days.flatMap((activity) => (activity && activityLoad(activity, paces, weights)) ?? []))
 }

@@ -35,12 +35,24 @@ export function classifyActivity(title: string): ActivityType {
   return TYPE_PATTERNS.find(([pattern]) => pattern.test(title))?.[1] ?? 'other'
 }
 
+/** Adds up ranges, lower bounds with lower bounds and upper with upper. */
+export function sumRanges(ranges: Iterable<Range>): Range {
+  const total = { min: 0, max: 0 }
+  for (const range of ranges) {
+    total.min += range.min
+    total.max += range.max
+  }
+  return total
+}
+
 const NUMBER = String.raw`(\d+(?:\.\d+)?)`
-const DISTANCE = new RegExp(String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?\s*km\b`, 'i')
+/** Regex source for `13` or `13-14`; use with `toRange`. */
+export const NUMBER_RANGE = String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?`
+const DISTANCE = new RegExp(String.raw`${NUMBER_RANGE}\s*km\b`, 'i')
 const TOTAL_DISTANCE = new RegExp(String.raw`\(total\s+${DISTANCE.source}\)`, 'i')
 
 /** Range from a regex match where group 1 is the min and the optional group 2 the max. */
-function toRange(match: RegExpExecArray): Range {
+export function toRange(match: RegExpExecArray): Range {
   const min = Number(match[1])
   return { min, max: match[2] ? Number(match[2]) : min }
 }
@@ -57,10 +69,23 @@ export function parseDistance(title: string): Range | undefined {
   return undefined
 }
 
-/** Planned weekly volume from a week title such as `Training Week 2 Distance: 49.9-57.9 km`. */
-export function parseWeekDistance(title: string): Range | undefined {
-  const match = new RegExp(String.raw`distance:\s*${DISTANCE.source}`, 'i').exec(title)
-  return match ? toRange(match) : undefined
+/**
+ * The title without the total distance that `parseDistance` reads from it, for showing next to
+ * that distance: `Gen-aerobic 14-16 km` → `Gen-aerobic`, `8K-15K tune-up race (total 16-21 km)` →
+ * `8K-15K tune-up race`. Other distances (`with 23 km at marathon pace`) are kept.
+ */
+export function titleWithoutDistance(title: string): string {
+  const match = TOTAL_DISTANCE.exec(title) ?? DISTANCE.exec(title)
+  if (!match) return title
+  return (title.slice(0, match.index) + title.slice(match.index + match[0].length)).replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Training phase from a week title ending in `Phase: <name>`, e.g. `… Distance: 49.9-57.9 km Phase: Endurance`.
+ * Calendar Hack doesn't write phases; they're added to the file by hand.
+ */
+export function parseWeekPhase(title: string): string | undefined {
+  return /\bphase:\s*(.+?)\s*$/i.exec(title)?.[1]
 }
 
 /** Intensity groups used for display; several workout types share one. */

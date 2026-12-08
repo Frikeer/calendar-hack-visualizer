@@ -1,0 +1,29 @@
+.chart-toggle {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.chart-toggle button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.chart-toggle button[aria-pressed='true'] {
+  background: var(--phase-shade);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chart-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

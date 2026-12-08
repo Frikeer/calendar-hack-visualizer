@@ -1,4 +1,4 @@
-import type { Intensity, Range } from './activity'
+import { NUMBER_RANGE, toRange, type Intensity, type Range } from './activity'
 import type { Activity } from './model'
 
 /** A harder part of a workout named in its title, measured in km or in minutes. */
@@ -11,22 +11,14 @@ export interface WorkoutParts {
   baseIntensity: Intensity
 }
 
-const NUMBER = String.raw`(\d+(?:\.\d+)?)`
-const RANGE = String.raw`${NUMBER}(?:\s*-\s*${NUMBER})?`
-
-const LT_MINUTES = new RegExp(String.raw`${RANGE}\s*min(?:ute)?s?\s+at\s+LT\s+pace`, 'i')
-const MP_KM = new RegExp(String.raw`${RANGE}\s*km\s+at\s+marathon\s+pace`, 'i')
+const LT_MINUTES = new RegExp(String.raw`${NUMBER_RANGE}\s*min(?:ute)?s?\s+at\s+LT\s+pace`, 'i')
+const MP_KM = new RegExp(String.raw`${NUMBER_RANGE}\s*km\s+at\s+marathon\s+pace`, 'i')
 const INTERVALS = /(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(km|m)\b/i
 const RACE_KM = /(\d+(?:\.\d+)?)\s*k\s*-\s*(\d+(?:\.\d+)?)\s*k\b/i
 const HILL_SPRINTS = /(\d+)\s*x\s*(\d+)\s*sec(?:ond)?s?\s+hill\s+sprints/i
 const STRIDES = /(\d+)\s*x\s*\d+\s*m\s+strides/i
 // A stride takes about 15 seconds at near-maximal effort, whatever its stated distance.
 const STRIDE_SECONDS = 15
-
-function toRange(match: RegExpExecArray): Range {
-  const min = Number(match[1])
-  return { min, max: match[2] ? Number(match[2]) : min }
-}
 
 /** Hill sprints and strides: short, near-maximal efforts counted at speed intensity. */
 function sprintsAndStrides(title: string): Effort[] {

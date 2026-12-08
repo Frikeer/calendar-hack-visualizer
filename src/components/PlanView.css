@@ -1,42 +1,55 @@
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-  font-size: 0.85rem;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .plan-scroll {
   overflow-x: auto;
 }
 
+/* Collapsed borders so a phase's shaded background has no gaps; cell padding spaces the day boxes. */
 .plan {
   width: 100%;
   min-width: 900px;
-  border-collapse: separate;
-  border-spacing: 4px;
+  border-collapse: collapse;
   table-layout: fixed;
   font-size: 0.8rem;
+}
+
+.plan td,
+.plan th {
+  padding: 2px;
 }
 
 .plan thead th {
   font-weight: 600;
   color: var(--text-muted);
   text-align: left;
-  padding: 0 6px;
+  padding: 0 8px 4px;
 }
 
-.plan thead th:first-child,
-.plan thead th:last-child {
-  width: 110px;
+.plan tbody.phase-shaded {
+  background: var(--phase-shade);
+}
+
+.plan .phase-heading th {
+  padding: 16px 8px 6px;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plan .phase-heading .muted {
+  margin-left: 6px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Breathing room after the last week of each phase. */
+.plan tbody tr:last-child > * {
+  padding-bottom: 10px;
+}
+
+.plan thead th:first-child {
+  width: 120px;
 }
 
 .plan td,
@@ -46,20 +59,24 @@
   font-weight: normal;
 }
 
-.week-label div:first-child {
+.week-label > div:first-child {
   font-weight: 600;
 }
 
-.week-label,
-.week-total {
-  padding: 6px;
+.plan .week-label {
+  padding: 8px;
 }
 
-.week-total div:first-child {
+/* Week totals under the week name and start date. */
+.week-summary {
+  margin-top: 8px;
+}
+
+.week-km {
   font-weight: 600;
 }
 
-.plan td:not(.week-total) > .muted {
+.plan td > .muted {
   display: block;
   padding: 6px;
 }

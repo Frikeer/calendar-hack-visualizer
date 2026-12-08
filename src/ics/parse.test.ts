@@ -7,9 +7,7 @@ describe('parseIcs', () => {
     const events = parseIcs(examplePlan)
     expect(events).toHaveLength(143)
     expect(events[0]).toEqual({
-      uid: 'h29OCY8zife_ITuqpccwG',
-      summary: 'Training Week 2 Distance: 49.9-57.9 km',
-      description: 'Training Week 2 Distance: 49.9-57.9 km',
+      summary: 'Training Week 2 Distance: 49.9-57.9 km Phase: Endurance',
       start: '2027-01-25',
       end: '2027-02-01',
     })
@@ -23,6 +21,23 @@ describe('parseIcs', () => {
 
     const [event] = parseIcs(ics('SUMMARY:a\\, b\\; c\\nd \\\\ e'))
     expect(event.summary).toBe('a, b; c\nd \\ e')
+  })
+
+  it('ignores reminders nested in an event', () => {
+    const text = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'SUMMARY:Recovery 6-8 km',
+      'DTSTART;VALUE=DATE:20270125',
+      'BEGIN:VALARM',
+      'ACTION:EMAIL',
+      'SUMMARY:Alarm notification',
+      'END:VALARM',
+      'DTEND;VALUE=DATE:20270126',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+    expect(parseIcs(text)).toEqual([{ summary: 'Recovery 6-8 km', start: '2027-01-25', end: '2027-01-26' }])
   })
 
   it('unfolds continuation lines', () => {
