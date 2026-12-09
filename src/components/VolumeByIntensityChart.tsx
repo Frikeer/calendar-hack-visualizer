@@ -1,5 +1,6 @@
 import { formatDate, formatKm } from '../format'
 import type { Intensity, Range } from '../plan/activity'
+import type { Paces } from '../plan/duration'
 import type { Plan, Week } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
 import { midpoint, volumeByIntensity } from '../plan/volume'
@@ -11,18 +12,19 @@ import './VolumeByIntensityChart.css'
 const GAP = 2
 
 /** Intensities with distance in a week, in stacking order (bottom first). */
-function stackedVolume(week: Week): [Intensity, Range][] {
-  const volume = volumeByIntensity(week)
+function stackedVolume(week: Week, paces: Paces): [Intensity, Range][] {
+  const volume = volumeByIntensity(week, paces)
   return INTENSITY_ORDER.flatMap((intensity) => (volume[intensity] ? [[intensity, volume[intensity]] as [Intensity, Range]] : []))
 }
 
 /**
- * Weekly distance split by intensity. Each segment is the midpoint of its intensity's km range,
- * so the stack's height is the midpoint of the week's summed range.
+ * Weekly distance split by intensity, with each workout split into its parts (warm-up and recovery
+ * running count as easy, not at the workout's main intensity). Each segment is the midpoint of its
+ * intensity's km range, so the stack's height is the midpoint of the week's summed range.
  */
-export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
+export function VolumeByIntensityChart({ plan, paces }: { plan: Plan; paces: Paces }) {
   const { weeks } = plan
-  const presentIntensities = new Set(weeks.flatMap((w) => stackedVolume(w).map(([intensity]) => intensity)))
+  const presentIntensities = new Set(weeks.flatMap((w) => stackedVolume(w, paces).map(([intensity]) => intensity)))
   const legendIntensities = INTENSITY_ORDER.filter((intensity) => presentIntensities.has(intensity))
 
   return (
@@ -38,14 +40,14 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
       maxValue={Math.max(...weeks.map((w) => midpoint(w.totalKm)))}
       formatTick={(km) => `${km}KM`}
       groups={phaseGroups(weeks)}
-      renderColumn={(week, y, layout) => <Stack segments={stackedVolume(week)} y={y} layout={layout} />}
+      renderColumn={(week, y, layout) => <Stack segments={stackedVolume(week, paces)} y={y} layout={layout} />}
       renderTooltip={(week) => (
         <>
           <div className="muted">
             {week.label} · {formatDate(week.start)}
             {week.phase && ` · ${week.phase}`}
           </div>
-          {stackedVolume(week)
+          {stackedVolume(week, paces)
             .reverse()
             .map(([intensity, range]) => (
               <div key={intensity} className="tooltip-row">
@@ -59,7 +61,7 @@ export function VolumeByIntensityChart({ plan }: { plan: Plan }) {
         </>
       )}
       describe={(week) =>
-        `${week.label}${week.phase ? ` (${week.phase})` : ''}: ${stackedVolume(week)
+        `${week.label}${week.phase ? ` (${week.phase})` : ''}: ${stackedVolume(week, paces)
           .map(([intensity, range]) => `${INTENSITIES[intensity].label} ${formatKm(range)}`)
           .join(', ') || 'no running'}`
       }

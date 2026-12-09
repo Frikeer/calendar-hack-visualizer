@@ -62,7 +62,7 @@ function App() {
             {chartView === 'load' ? (
               <WeeklyVolumeChart plan={loaded.plan} paces={paces} weights={weights} />
             ) : (
-              <VolumeByIntensityChart plan={loaded.plan} />
+              <VolumeByIntensityChart plan={loaded.plan} paces={paces} />
             )}
           </ChartSwitcher>
           <PaceSettings
