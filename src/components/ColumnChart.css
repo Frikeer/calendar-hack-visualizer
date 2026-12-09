@@ -71,11 +71,15 @@
 }
 
 .column-chart .hit {
-  fill: transparent;
+  cursor: pointer;
   outline: none;
 }
 
-.column-chart .hit:focus-visible {
+.column-chart .hit rect {
+  fill: transparent;
+}
+
+.column-chart .hit:focus-visible rect {
   stroke: var(--accent);
   stroke-width: 1;
 }

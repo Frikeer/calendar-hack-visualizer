@@ -1,4 +1,5 @@
 import type { Range } from './plan/activity'
+import type { Week } from './plan/model'
 
 function round(km: number): number {
   return Math.round(km * 10) / 10
@@ -36,4 +37,9 @@ function hoursMinutes(totalMinutes: number): string {
 export function formatDuration(range: Range): string {
   const [min, max] = [hoursMinutes(range.min), hoursMinutes(range.max)]
   return min === max ? `${min} h` : `${min}–${max} h`
+}
+
+/** Id of a week's row in the calendar, which the chart's columns link to. */
+export function weekAnchor(week: Week): string {
+  return `week-${week.number}`
 }

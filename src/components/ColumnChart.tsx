@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Week } from '../plan/model'
 import type { PhaseGroup } from '../plan/phases'
 import './ColumnChart.css'
+import { weekAnchor } from '../format'
 import { roundUp } from './scale'
 
 // SVG coordinate space; the chart scales to its container width.
@@ -183,22 +184,20 @@ export function ColumnChart({
             </g>
           ))}
           {renderOverlay && <g className="overlay">{renderOverlay(xs, seriesY, active)}</g>}
-          {/* Hit areas last, so they sit above the overlay. */}
+          {/* Hit areas last, so they sit above the overlay. Each links to its week in the calendar. */}
           {weeks.map((week, i) => (
-            <rect
+            <a
               key={week.start}
               className="hit"
-              x={x(i) - band / 2}
-              y={margin.top}
-              width={band}
-              height={plotHeight}
-              tabIndex={0}
+              href={`#${weekAnchor(week)}`}
               aria-label={describe(week)}
               onPointerEnter={() => setActive(i)}
               onPointerLeave={() => setActive(undefined)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(undefined)}
-            />
+            >
+              <rect x={x(i) - band / 2} y={margin.top} width={band} height={plotHeight} />
+            </a>
           ))}
         </svg>
         {active !== undefined && (
