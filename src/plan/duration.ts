@@ -13,36 +13,44 @@ function paceFor(intensity: Intensity, paces: Paces): number {
 }
 
 /**
- * Estimated minutes at each intensity for an activity, or undefined when its distance is unknown.
- * Efforts named in the title run at their own pace and the rest of the distance at the base pace.
- * The minimum pairs every lower bound and the maximum every upper bound.
+ * Estimated km at each intensity for an activity, or undefined when its distance is unknown.
+ * Efforts named in the title (`20-25 minutes at LT pace`, `5 x 1 km`) count at their own intensity,
+ * with timed efforts converted to km at that intensity's pace; the rest of the distance is at the
+ * base intensity. The minimum pairs every lower bound and the maximum every upper bound.
  */
-export function activityMinutes(activity: Activity, paces: Paces): Partial<Record<Intensity, Range>> | undefined {
+export function activityKm(activity: Activity, paces: Paces): Partial<Record<Intensity, Range>> | undefined {
   const distance = activity.distanceKm
   if (!distance) return undefined
   const { efforts, baseIntensity } = workoutParts(activity)
-  const minutes: Partial<Record<Intensity, Range>> = {}
+  const km: Partial<Record<Intensity, Range>> = {}
 
   for (const bound of ['min', 'max'] as const) {
     const add = (intensity: Intensity, value: number) => {
-      const range = (minutes[intensity] ??= { min: 0, max: 0 })
+      const range = (km[intensity] ??= { min: 0, max: 0 })
       range[bound] += value
     }
     let effortKm = 0
     for (const effort of efforts) {
-      const pace = paceFor(effort.intensity, paces)
-      if ('km' in effort) {
-        add(effort.intensity, (effort.km[bound] * pace) / 60)
-        effortKm += effort.km[bound]
-      } else {
-        add(effort.intensity, effort.minutes[bound])
-        effortKm += (effort.minutes[bound] * 60) / pace
-      }
+      const effortDistance =
+        'km' in effort ? effort.km[bound] : (effort.minutes[bound] * 60) / paceFor(effort.intensity, paces)
+      add(effort.intensity, effortDistance)
+      effortKm += effortDistance
     }
-    const remainingKm = Math.max(0, distance[bound] - effortKm)
-    add(baseIntensity, (remainingKm * paceFor(baseIntensity, paces)) / 60)
+    add(baseIntensity, Math.max(0, distance[bound] - effortKm))
   }
-  return minutes
+  return km
+}
+
+/** Estimated minutes at each intensity for an activity: its km at each intensity, run at that pace. */
+export function activityMinutes(activity: Activity, paces: Paces): Partial<Record<Intensity, Range>> | undefined {
+  const km = activityKm(activity, paces)
+  if (!km) return undefined
+  return Object.fromEntries(
+    (Object.entries(km) as [Intensity, Range][]).map(([intensity, { min, max }]) => {
+      const pace = paceFor(intensity, paces)
+      return [intensity, { min: (min * pace) / 60, max: (max * pace) / 60 }]
+    }),
+  )
 }
 
 /** Estimated duration of an activity in minutes, or undefined when its distance is unknown. */
