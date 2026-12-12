@@ -41,6 +41,7 @@ it('keys the Fitness & form tooltip like its legend', async () => {
   expect(rowKeys(tooltip)).toEqual(['key-fitness', 'key-fatigue', 'key-form'])
   expect(tooltip.textContent).toContain('fitness (42d)')
   expect(tooltip.textContent).toContain('fatigue (7d)')
+  expect(tooltip.textContent).toContain('form (fitness − fatigue: + fresh, − tired)')
 })
 
 it('keeps the Volume by intensity tooltip keyed per intensity', async () => {

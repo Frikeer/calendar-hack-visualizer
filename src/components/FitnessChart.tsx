@@ -77,7 +77,7 @@ export function FitnessChart({ plan, paces, weights }: Props) {
             <TooltipHeader week={week} when={`end of week (${formatDate(day.date)})`} />
             <TooltipRow keyClass="key-fitness" value={Math.round(day.fitness)} label="fitness (42d)" />
             <TooltipRow keyClass="key-fatigue" value={Math.round(day.fatigue)} label="fatigue (7d)" />
-            <TooltipRow keyClass="key-form" value={signed(day.form)} label="form" />
+            <TooltipRow keyClass="key-form" value={signed(day.form)} label="form (fitness − fatigue: + fresh, − tired)" />
           </>
         )
       }}
