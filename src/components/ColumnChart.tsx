@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { Week } from '../plan/model'
 import type { PhaseGroup } from '../plan/phases'
 import './ColumnChart.css'
@@ -98,6 +98,9 @@ export function ColumnChart({
   const tooltipRef = useRef<HTMLDivElement>(null)
   // The cursor in px within the plot; unset when a week was reached with the keyboard.
   const pointerRef = useRef<{ x: number; y: number }>(undefined)
+  // The kind of pointer that started the current press, so a click's focus and a finger's tap
+  // can be told apart from keyboard focus and a mouse click.
+  const pressRef = useRef<string>(undefined)
 
   const stripHeight = groups?.length ? GROUP_STRIP_HEIGHT : 0
   const height = HEIGHT + stripHeight
@@ -147,7 +150,7 @@ export function ColumnChart({
   // Runs after every render, so a newly shown tooltip is placed before it's painted.
   useLayoutEffect(placeTooltip)
 
-  function trackPointer(event: PointerEvent, week: number) {
+  function trackPointer(event: PointerEvent | MouseEvent, week: number) {
     const plot = plotRef.current!
     const bounds = plot.getBoundingClientRect()
     pointerRef.current = { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
@@ -253,10 +256,29 @@ export function ColumnChart({
               className="hit"
               href={`#${weekAnchor(week)}`}
               aria-label={describe(week)}
-              onPointerEnter={(event) => trackPointer(event, i)}
-              onPointerMove={(event) => trackPointer(event, i)}
-              onPointerLeave={() => setActive(undefined)}
+              // A finger has no hover: its tooltip opens on the tap (see onClick) and stays when it lifts.
+              onPointerEnter={(event) => event.pointerType !== 'touch' && trackPointer(event, i)}
+              onPointerMove={(event) => event.pointerType !== 'touch' && trackPointer(event, i)}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'touch') return
+                setActive(undefined)
+                // A mouse press dragged off the week never clicks; forget it.
+                pressRef.current = undefined
+              }}
+              onPointerDown={(event) => {
+                pressRef.current = event.pointerType
+              }}
+              onClick={(event) => {
+                // The first tap on a week shows its tooltip; tapping it again jumps to the calendar.
+                if (pressRef.current === 'touch' && active !== i) {
+                  event.preventDefault()
+                  trackPointer(event, i)
+                }
+                pressRef.current = undefined
+              }}
               onFocus={() => {
+                // Clicking or tapping also focuses the link; only keyboard focus opens the tooltip here.
+                if (pressRef.current) return
                 pointerRef.current = undefined
                 setActive(i)
                 setSlot(slotsPerWeek - 1)

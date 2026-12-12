@@ -123,4 +123,41 @@ describe('tooltip position', () => {
     const markerX = Number(container.querySelector('.form-marker')!.getAttribute('cx'))
     expect(markerX).toBeCloseTo(76 + band * (5.5 / 7))
   })
+
+})
+
+describe('clicks and taps', () => {
+  async function renderChart() {
+    const container = document.createElement('div')
+    document.body.append(container)
+    await act(async () =>
+      createRoot(container).render(<WeeklyVolumeChart plan={plan} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />),
+    )
+    return { container, link: container.querySelectorAll<HTMLElement>('a.hit')[4] }
+  }
+
+  /** Presses and clicks the link the way a browser does; returns whether the jump was cancelled. */
+  async function press(link: HTMLElement, pointerType: string) {
+    let click!: MouseEvent
+    await act(async () => {
+      link.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType }))
+      link.focus()
+      click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      link.dispatchEvent(click)
+    })
+    return click.defaultPrevented
+  }
+
+  it('does not leave the tooltip open after clicking a week with the mouse', async () => {
+    const { container, link } = await renderChart()
+    expect(await press(link, 'mouse')).toBe(false)
+    expect(container.querySelector('.chart-tooltip')).toBeNull()
+  })
+
+  it('shows the tooltip on the first tap and jumps on the second', async () => {
+    const { container, link } = await renderChart()
+    expect(await press(link, 'touch')).toBe(true)
+    expect(container.querySelector('.chart-tooltip')!.textContent).toContain('Week 5')
+    expect(await press(link, 'touch')).toBe(false)
+  })
 })
