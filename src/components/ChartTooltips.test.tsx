@@ -42,6 +42,8 @@ it('keys the Fitness & form tooltip like its legend', async () => {
   // The hovered week is marked on all three lines.
   const markers = [...document.querySelectorAll('.fitness-lines .marker')].map((m) => m.getAttribute('class'))
   expect(markers).toEqual(['marker fitness-marker', 'marker fatigue-marker', 'marker form-marker'])
+  // Focused with the keyboard, it shows the last day of the week.
+  expect(tooltip.textContent).toContain('Week 1 · Sun Jan 31')
   expect(tooltip.textContent).toContain('fitness (42d)')
   expect(tooltip.textContent).toContain('fatigue (7d)')
   expect(tooltip.textContent).toContain('form (fitness − fatigue: + fresh, − tired)')
@@ -97,5 +99,28 @@ describe('tooltip position', () => {
     const style = await hover(900, 10)
     expect(style.left).toBe(`${900 - 14 - 200}px`)
     expect(style.top).toBe('0px')
+  })
+
+  it('follows the cursor day by day in Fitness & form', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    await act(async () =>
+      createRoot(container).render(<FitnessChart plan={plan} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />),
+    )
+    // Plot and viewBox are both 1000 wide here; week 1 spans x 76 to about 123, a seventh per day.
+    const band = (1000 - 76 - 72) / 18
+    const hoverDay = async (day: number) => {
+      await act(async () => {
+        container
+          .querySelector('a.hit')!
+          .dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 76 + band * ((day + 0.5) / 7), clientY: 100 }))
+      })
+      return container.querySelector('.chart-tooltip')!.textContent
+    }
+    expect(await hoverDay(2)).toContain('Week 1 · Wed Jan 27')
+    expect(await hoverDay(5)).toContain('Week 1 · Sat Jan 30')
+    // The markers sit on the hovered day: the third and sixth of the week's seven points.
+    const markerX = Number(container.querySelector('.form-marker')!.getAttribute('cx'))
+    expect(markerX).toBeCloseTo(76 + band * (5.5 / 7))
   })
 })

@@ -55,12 +55,17 @@ interface Props {
    * Draws a series across all weeks over the columns, on the secondary scale when there is one.
    * `xs` are the week centres and `band` each week's width, for placing daily points.
    */
-  renderOverlay?: (xs: number[], y: YScale, active: number | undefined, band: number) => ReactNode
+  renderOverlay?: (xs: number[], y: YScale, active: number | undefined, band: number, slot: number) => ReactNode
   /** Like `renderOverlay`, but drawn behind the columns. */
   renderUnderlay?: (xs: number[], y: YScale) => ReactNode
   /** Labelled runs of weeks drawn as a strip above the plot, with every other run shaded. */
   groups?: PhaseGroup[]
-  renderTooltip: (week: Week) => ReactNode
+  /**
+   * Splits each week into this many hover positions (e.g. 7 for days). The hovered one is passed to
+   * `renderTooltip` and `renderOverlay` as `slot`; keyboard focus uses the last. Default 1.
+   */
+  slotsPerWeek?: number
+  renderTooltip: (week: Week, slot: number) => ReactNode
   /** Text alternative for a week's column. */
   describe: (week: Week) => string
 }
@@ -85,8 +90,10 @@ export function ColumnChart({
   groups,
   renderTooltip,
   describe,
+  slotsPerWeek = 1,
 }: Props) {
   const [active, setActive] = useState<number>()
+  const [slot, setSlot] = useState(0)
   const plotRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   // The cursor in px within the plot; unset when a week was reached with the keyboard.
@@ -141,11 +148,19 @@ export function ColumnChart({
   useLayoutEffect(placeTooltip)
 
   function trackPointer(event: PointerEvent, week: number) {
-    const bounds = plotRef.current!.getBoundingClientRect()
+    const plot = plotRef.current!
+    const bounds = plot.getBoundingClientRect()
     pointerRef.current = { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
-    // A new week re-renders (and places the tooltip); moving within a week only moves the tooltip.
-    if (week === active) placeTooltip()
-    else setActive(week)
+    // Which slot of the week the cursor is over, from its position across the week's band.
+    const svgX = (pointerRef.current.x / plot.clientWidth) * WIDTH
+    const fraction = (svgX - (x(week) - band / 2)) / band
+    const hovered = Math.min(slotsPerWeek - 1, Math.max(0, Math.floor(fraction * slotsPerWeek)))
+    // A new week or slot re-renders (and places the tooltip); otherwise only the tooltip moves.
+    if (week === active && hovered === slot) placeTooltip()
+    else {
+      setActive(week)
+      setSlot(hovered)
+    }
   }
 
   return (
@@ -230,7 +245,7 @@ export function ColumnChart({
               </text>
             </g>
           ))}
-          {renderOverlay && <g className="overlay">{renderOverlay(xs, seriesY, active, band)}</g>}
+          {renderOverlay && <g className="overlay">{renderOverlay(xs, seriesY, active, band, slot)}</g>}
           {/* Hit areas last, so they sit above the overlay. Each links to its week in the calendar. */}
           {weeks.map((week, i) => (
             <a
@@ -244,6 +259,7 @@ export function ColumnChart({
               onFocus={() => {
                 pointerRef.current = undefined
                 setActive(i)
+                setSlot(slotsPerWeek - 1)
               }}
               onBlur={() => setActive(undefined)}
             >
@@ -253,7 +269,7 @@ export function ColumnChart({
         </svg>
         {active !== undefined && (
           <div className="chart-tooltip" ref={tooltipRef} role="status">
-            {renderTooltip(weeks[active])}
+            {renderTooltip(weeks[active], slot)}
           </div>
         )}
       </div>

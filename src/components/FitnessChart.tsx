@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { formatDate, weekTitle } from '../format'
+import { formatDate, formatWeekday, weekTitle } from '../format'
 import type { Paces } from '../plan/duration'
 import { fitnessByDay, type FitnessDay } from '../plan/fitness'
 import type { Plan } from '../plan/model'
@@ -61,20 +61,21 @@ export function FitnessChart({ plan, paces, weights }: Props) {
       maxValue={Math.max(...days.map((d) => Math.max(d.fitness, d.fatigue)))}
       minValue={Math.min(0, ...days.map((d) => d.form))}
       groups={phaseGroups(weeks)}
-      renderOverlay={(xs, y, active, band) => (
+      slotsPerWeek={DAYS_PER_WEEK}
+      renderOverlay={(xs, y, active, band, slot) => (
         <FitnessLines
           days={days}
           dayX={(i) => xs[Math.floor(i / DAYS_PER_WEEK)] - band / 2 + ((i % DAYS_PER_WEEK) + 0.5) * (band / DAYS_PER_WEEK)}
           y={y}
-          active={active}
+          activeDay={active === undefined ? undefined : active * DAYS_PER_WEEK + slot}
           gradientId={gradientId}
         />
       )}
-      renderTooltip={(week) => {
-        const day = endOfWeek(week.number - 1)
+      renderTooltip={(week, slot) => {
+        const day = days[(week.number - 1) * DAYS_PER_WEEK + slot]
         return (
           <>
-            <TooltipHeader week={week} when={`end of week (${formatDate(day.date)})`} />
+            <TooltipHeader week={week} when={`${formatWeekday(day.date)} ${formatDate(day.date)}`} />
             <TooltipRow keyClass="key-fitness" value={Math.round(day.fitness)} label="fitness (42d)" />
             <TooltipRow keyClass="key-fatigue" value={Math.round(day.fatigue)} label="fatigue (7d)" />
             <TooltipRow keyClass="key-form" value={signed(day.form)} label="form (fitness − fatigue: + fresh, − tired)" />
@@ -93,11 +94,12 @@ interface LinesProps {
   days: FitnessDay[]
   dayX: (dayIndex: number) => number
   y: YScale
-  active: number | undefined
+  /** Index of the hovered day, marked on each line. */
+  activeDay: number | undefined
   gradientId: string
 }
 
-function FitnessLines({ days, dayX, y, active, gradientId }: LinesProps) {
+function FitnessLines({ days, dayX, y, activeDay, gradientId }: LinesProps) {
   const points = (value: (day: FitnessDay) => number) => days.map((d, i) => `${dayX(i)},${y(value(d))}`).join(' ')
   const formPoints = points((d) => d.form)
   return (
@@ -118,20 +120,17 @@ function FitnessLines({ days, dayX, y, active, gradientId }: LinesProps) {
       <polyline className="fatigue-line" points={points((d) => d.fatigue)} />
       <polyline className="fitness-line" points={points((d) => d.fitness)} />
       <polyline className="form-line" points={formPoints} />
-      {/* On hover, mark the end-of-week value the tooltip shows on each line. */}
-      {active !== undefined &&
-        (['fitness', 'fatigue', 'form'] as const).map((series) => {
-          const dayIndex = active * DAYS_PER_WEEK + DAYS_PER_WEEK - 1
-          return (
-            <circle
-              key={series}
-              className={`marker ${series}-marker`}
-              cx={dayX(dayIndex)}
-              cy={y(days[dayIndex][series])}
-              r={5}
-            />
-          )
-        })}
+      {/* On hover, mark the day the tooltip shows on each line. */}
+      {activeDay !== undefined &&
+        (['fitness', 'fatigue', 'form'] as const).map((series) => (
+          <circle
+            key={series}
+            className={`marker ${series}-marker`}
+            cx={dayX(activeDay)}
+            cy={y(days[activeDay][series])}
+            r={5}
+          />
+        ))}
     </g>
   )
 }
