@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import examplePlan from '../../example/plan.ics?raw'
 import { loadPlan } from '../plan/load'
 import { DEFAULT_LOAD_WEIGHTS, DEFAULT_PACES } from '../settings'
@@ -50,4 +50,52 @@ it('keys the Fitness & form tooltip like its legend', async () => {
 it('keeps the Volume by intensity tooltip keyed per intensity', async () => {
   const tooltip = await tooltipOf(<VolumeByIntensityChart plan={plan} paces={DEFAULT_PACES} />)
   expect(tooltip.querySelectorAll('.tooltip-row .key')).toHaveLength(3)
+})
+
+describe('tooltip position', () => {
+  // happy-dom has no layout: give the plot and tooltip fixed sizes.
+  const sizes = { plot: { width: 1000, height: 300 }, tooltip: { width: 200, height: 80 } }
+  const sizeOf = (el: HTMLElement) =>
+    el.classList.contains('chart-tooltip') ? sizes.tooltip : el.classList.contains('column-chart-plot') ? sizes.plot : undefined
+
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return sizeOf(this)?.width ?? 0
+    })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return sizeOf(this)?.height ?? 0
+    })
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return sizeOf(this)?.width ?? 0
+    })
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return sizeOf(this)?.height ?? 0
+    })
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  async function hover(clientX: number, clientY: number) {
+    const container = document.createElement('div')
+    document.body.append(container)
+    await act(async () =>
+      createRoot(container).render(<WeeklyVolumeChart plan={plan} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />),
+    )
+    const hit = container.querySelectorAll('a.hit')[clientX > 500 ? 17 : 0]
+    await act(async () => {
+      hit.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX, clientY }))
+    })
+    return container.querySelector<HTMLElement>('.chart-tooltip')!.style
+  }
+
+  it('sits to the right of the cursor, vertically centred on it', async () => {
+    const style = await hover(100, 150)
+    expect(style.left).toBe('114px')
+    expect(style.top).toBe('110px')
+  })
+
+  it('flips to the left of the cursor near the right edge, and stays inside the plot vertically', async () => {
+    const style = await hover(900, 10)
+    expect(style.left).toBe(`${900 - 14 - 200}px`)
+    expect(style.top).toBe('0px')
+  })
 })

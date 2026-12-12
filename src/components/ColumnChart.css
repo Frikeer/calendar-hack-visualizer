@@ -84,10 +84,10 @@
   stroke-width: 1;
 }
 
+/* Placed next to the cursor by ColumnChart's placeTooltip. */
 .chart-tooltip {
   position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+  z-index: 1;
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
