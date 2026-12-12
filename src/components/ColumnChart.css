@@ -120,3 +120,16 @@
   stroke: var(--text-muted);
   stroke-width: 1;
 }
+
+/* Tooltip rows keyed like the chart legend, and an unkeyed summary row below a divider. */
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-total {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
+}

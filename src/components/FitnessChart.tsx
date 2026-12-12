@@ -77,13 +77,16 @@ export function FitnessChart({ plan, paces, weights }: Props) {
               {week.label} · end of week ({formatDate(day.date)})
               {week.phase && ` · ${week.phase}`}
             </div>
-            <div>
+            <div className="tooltip-row">
+              <span className="key key-fitness" />
               <strong>{Math.round(day.fitness)}</strong> <span className="muted">fitness</span>
             </div>
-            <div>
+            <div className="tooltip-row">
+              <span className="key key-fatigue" />
               <strong>{Math.round(day.fatigue)}</strong> <span className="muted">fatigue</span>
             </div>
-            <div>
+            <div className="tooltip-row">
+              <span className="key key-form" />
               <strong>{signed(day.form)}</strong> <span className="muted">form</span>
             </div>
           </>

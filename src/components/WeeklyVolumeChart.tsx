@@ -69,13 +69,16 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
             {week.label} · {formatDate(week.start)}
             {week.phase && ` · ${week.phase}`}
           </div>
-          <div>
+          <div className="tooltip-row">
+            <span className="key key-min" />
             <strong>{formatLoad(loads[week.number - 1])}</strong> <span className="muted">load</span>
           </div>
-          <div>
+          <div className="tooltip-row">
+            <span className="key key-distance" />
             <strong>{formatKm(week.totalKm)}</strong> <span className="muted">distance</span>
           </div>
-          <div>
+          {/* Not drawn in the chart, so no key. */}
+          <div className="tooltip-total">
             <strong>{formatDuration(weekDuration(week, paces))}</strong> <span className="muted">estimated time</span>
           </div>
         </>
