@@ -17,6 +17,11 @@ describe('WeeklyVolumeChart', () => {
     expect(html).toMatch(/aria-label="Week 1 \(Endurance\): load \d+–\d+, distance 50–57 km"/)
   })
 
+  it('links each week to its row in the calendar', () => {
+    expect(html.match(/<a class="hit" href="#week-\d+"/g)).toHaveLength(18)
+    expect(html).toContain('<a class="hit" href="#week-1"')
+  })
+
   it('draws load as a track, a low-end bar and a range band for every week', () => {
     for (const part of ['column-track', 'volume-min', 'volume-range']) {
       expect(html.match(new RegExp(`class="${part}"`, 'g'))).toHaveLength(18)

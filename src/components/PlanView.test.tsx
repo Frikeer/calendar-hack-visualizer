@@ -9,7 +9,9 @@ describe('PlanView', () => {
   const html = renderToStaticMarkup(<PlanView plan={loadPlan(examplePlan)} paces={DEFAULT_PACES} />)
 
   it('renders one row per week plus the header, without a Total column', () => {
-    expect(html.match(/<tr>/g)).toHaveLength(1 + 18)
+    expect(html.match(/<tr>/g)).toHaveLength(1)
+    // Each week row has an id the charts link to.
+    expect(html.match(/<tr id="week-\d+">/g)).toHaveLength(18)
     expect(html).not.toContain('<th>Total</th>')
   })
 
@@ -33,7 +35,7 @@ describe('PlanView', () => {
     const plan = loadPlan(examplePlan)
     const weeks = plan.weeks.map((w, i) => (i < 2 ? { ...w, phase: undefined } : w))
     const plain = renderToStaticMarkup(<PlanView plan={{ weeks }} paces={DEFAULT_PACES} />)
-    expect(plain).toContain('<tbody><tr><th scope="row" class="week-label"><div>Week 1</div>')
+    expect(plain).toContain('<tbody><tr id="week-1"><th scope="row" class="week-label"><div>Week 1</div>')
     expect(plain).toContain('Endurance <span class="muted">Weeks 3–5</span>')
     expect(html).toContain('Week 18')
   })

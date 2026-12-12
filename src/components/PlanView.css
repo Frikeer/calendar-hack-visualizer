@@ -43,6 +43,21 @@
   text-transform: none;
 }
 
+/* A week jumped to from the chart: leave room above it and flash it briefly. */
+.plan tr[id] {
+  scroll-margin-top: 16px;
+}
+
+.plan tr:target > * {
+  animation: week-target 1.6s ease-out;
+}
+
+@keyframes week-target {
+  from {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
 /* Breathing room after the last week of each phase. */
 .plan tbody tr:last-child > * {
   padding-bottom: 10px;

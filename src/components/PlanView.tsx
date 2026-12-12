@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { addDays } from '../dates'
-import { formatDate, formatDuration, formatKm, formatWeekday } from '../format'
+import { formatDate, formatDuration, formatKm, formatWeekday, weekAnchor } from '../format'
 import { activityDuration, weekDuration, type Paces } from '../plan/duration'
 import { titleWithoutDistance } from '../plan/activity'
 import type { Activity, Plan, Week } from '../plan/model'
@@ -80,7 +80,7 @@ function PhaseHeading({ group }: { group: PhaseGroup }) {
 
 function WeekRow({ week, paces }: { week: Week; paces: Paces }) {
   return (
-    <tr>
+    <tr id={weekAnchor(week)}>
       <th scope="row" className="week-label">
         <div>{week.label}</div>
         <div className="muted">{formatDate(week.start)}</div>
