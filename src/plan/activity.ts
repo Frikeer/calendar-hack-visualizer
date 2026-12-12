@@ -35,6 +35,10 @@ export function classifyActivity(title: string): ActivityType {
   return TYPE_PATTERNS.find(([pattern]) => pattern.test(title))?.[1] ?? 'other'
 }
 
+export function midpoint(range: Range): number {
+  return (range.min + range.max) / 2
+}
+
 /** Adds up ranges, lower bounds with lower bounds and upper with upper. */
 export function sumRanges(ranges: Iterable<Range>): Range {
   const total = { min: 0, max: 0 }

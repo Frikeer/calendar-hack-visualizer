@@ -1,10 +1,11 @@
 import { formatDate, formatKm } from '../format'
-import type { Intensity, Range } from '../plan/activity'
+import { midpoint, type Intensity, type Range } from '../plan/activity'
 import type { Paces } from '../plan/duration'
 import type { Plan, Week } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
-import { midpoint, volumeByIntensity } from '../plan/volume'
+import { volumeByIntensity } from '../plan/volume'
 import { INTENSITIES, INTENSITY_ORDER } from './intensities'
+import { EasyShare } from './PlanView'
 import { ColumnChart, type ColumnLayout, type YScale } from './ColumnChart'
 import './VolumeByIntensityChart.css'
 
@@ -58,6 +59,7 @@ export function VolumeByIntensityChart({ plan, paces }: { plan: Plan; paces: Pac
           <div className="tooltip-total">
             <strong>{formatKm(week.totalKm)}</strong> <span className="muted">total</span>
           </div>
+          <EasyShare week={week} paces={paces} />
         </>
       )}
       describe={(week) =>

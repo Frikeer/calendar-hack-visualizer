@@ -114,3 +114,9 @@
 .column-chart .group-shade {
   fill: var(--phase-shade);
 }
+
+/* The zero line on charts that go below zero, e.g. form. */
+.column-chart .zero-line {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}

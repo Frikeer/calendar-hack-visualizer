@@ -5,7 +5,7 @@ import { weekDuration, type Paces } from '../plan/duration'
 import type { Plan } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
 import { weekLoad, type LoadWeights } from '../plan/trainingLoad'
-import { midpoint } from '../plan/volume'
+import { midpoint } from '../plan/activity'
 import { ColumnChart, type YScale } from './ColumnChart'
 import './WeeklyVolumeChart.css'
 

@@ -1,0 +1,64 @@
+.column-chart {
+  --form: #fc4c02;
+}
+
+.fitness-lines {
+  pointer-events: none;
+}
+
+.fitness-lines polyline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.fitness-line,
+.key-fitness {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  background: var(--text);
+}
+
+.fatigue-line {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.key-fatigue {
+  background: repeating-linear-gradient(90deg, var(--text-muted) 0 4px, transparent 4px 7px);
+}
+
+.form-line,
+.key-form {
+  stroke: var(--form);
+  stroke-width: 2.5;
+  background: var(--form);
+}
+
+.key-fitness,
+.key-fatigue,
+.key-form {
+  height: 3px;
+}
+
+.form-area-fresh {
+  stop-color: var(--form);
+  stop-opacity: 0.3;
+}
+
+.form-area-zero {
+  stop-color: var(--form);
+  stop-opacity: 0;
+}
+
+.form-area-tired {
+  stop-color: var(--text-muted);
+  stop-opacity: 0.25;
+}
+
+.form-marker {
+  fill: #fff;
+  stroke: var(--form);
+  stroke-width: 2;
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChartSwitcher, type ChartView } from './components/ChartSwitcher'
 import { FileLoader } from './components/FileLoader'
+import { FitnessChart } from './components/FitnessChart'
 import { PaceSettings } from './components/PaceSettings'
 import { PlanView } from './components/PlanView'
 import { VolumeByIntensityChart } from './components/VolumeByIntensityChart'
@@ -59,11 +60,9 @@ function App() {
       {loaded ? (
         <>
           <ChartSwitcher view={chartView} onChange={setChartView}>
-            {chartView === 'load' ? (
-              <WeeklyVolumeChart plan={loaded.plan} paces={paces} weights={weights} />
-            ) : (
-              <VolumeByIntensityChart plan={loaded.plan} paces={paces} />
-            )}
+            {chartView === 'load' && <WeeklyVolumeChart plan={loaded.plan} paces={paces} weights={weights} />}
+            {chartView === 'intensity' && <VolumeByIntensityChart plan={loaded.plan} paces={paces} />}
+            {chartView === 'fitness' && <FitnessChart plan={loaded.plan} paces={paces} weights={weights} />}
           </ChartSwitcher>
           <PaceSettings
             paces={paces}
