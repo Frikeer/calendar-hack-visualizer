@@ -57,8 +57,19 @@
   stop-opacity: 0.25;
 }
 
-.form-marker {
+.fitness-lines .marker {
   fill: #fff;
-  stroke: var(--form);
   stroke-width: 2;
+}
+
+.fitness-marker {
+  stroke: var(--text);
+}
+
+.fatigue-marker {
+  stroke: var(--text-muted);
+}
+
+.form-marker {
+  stroke: var(--form);
 }

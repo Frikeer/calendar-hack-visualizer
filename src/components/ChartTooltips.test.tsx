@@ -39,6 +39,9 @@ it('keys the Load & distance tooltip like its legend, leaving time unkeyed', asy
 it('keys the Fitness & form tooltip like its legend', async () => {
   const tooltip = await tooltipOf(<FitnessChart plan={plan} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />)
   expect(rowKeys(tooltip)).toEqual(['key-fitness', 'key-fatigue', 'key-form'])
+  // The hovered week is marked on all three lines.
+  const markers = [...document.querySelectorAll('.fitness-lines .marker')].map((m) => m.getAttribute('class'))
+  expect(markers).toEqual(['marker fitness-marker', 'marker fatigue-marker', 'marker form-marker'])
   expect(tooltip.textContent).toContain('fitness (42d)')
   expect(tooltip.textContent).toContain('fatigue (7d)')
   expect(tooltip.textContent).toContain('form (fitness − fatigue: + fresh, − tired)')

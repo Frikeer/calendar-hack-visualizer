@@ -118,9 +118,20 @@ function FitnessLines({ days, dayX, y, active, gradientId }: LinesProps) {
       <polyline className="fatigue-line" points={points((d) => d.fatigue)} />
       <polyline className="fitness-line" points={points((d) => d.fitness)} />
       <polyline className="form-line" points={formPoints} />
-      {active !== undefined && (
-        <circle className="form-marker" cx={dayX(active * DAYS_PER_WEEK + DAYS_PER_WEEK - 1)} cy={y(days[active * DAYS_PER_WEEK + DAYS_PER_WEEK - 1].form)} r={5} />
-      )}
+      {/* On hover, mark the end-of-week value the tooltip shows on each line. */}
+      {active !== undefined &&
+        (['fitness', 'fatigue', 'form'] as const).map((series) => {
+          const dayIndex = active * DAYS_PER_WEEK + DAYS_PER_WEEK - 1
+          return (
+            <circle
+              key={series}
+              className={`marker ${series}-marker`}
+              cx={dayX(dayIndex)}
+              cy={y(days[dayIndex][series])}
+              r={5}
+            />
+          )
+        })}
     </g>
   )
 }
