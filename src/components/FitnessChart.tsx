@@ -1,11 +1,12 @@
 import { useId } from 'react'
-import { formatDate } from '../format'
+import { formatDate, weekTitle } from '../format'
 import type { Paces } from '../plan/duration'
 import { fitnessByDay, type FitnessDay } from '../plan/fitness'
 import type { Plan } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
 import type { LoadWeights } from '../plan/trainingLoad'
 import { ColumnChart, type YScale } from './ColumnChart'
+import { TooltipHeader, TooltipRow } from './Tooltip'
 import './FitnessChart.css'
 
 const DAYS_PER_WEEK = 7
@@ -73,28 +74,16 @@ export function FitnessChart({ plan, paces, weights }: Props) {
         const day = endOfWeek(week.number - 1)
         return (
           <>
-            <div className="muted">
-              {week.label} · end of week ({formatDate(day.date)})
-              {week.phase && ` · ${week.phase}`}
-            </div>
-            <div className="tooltip-row">
-              <span className="key key-fitness" />
-              <strong>{Math.round(day.fitness)}</strong> <span className="muted">fitness (42d)</span>
-            </div>
-            <div className="tooltip-row">
-              <span className="key key-fatigue" />
-              <strong>{Math.round(day.fatigue)}</strong> <span className="muted">fatigue (7d)</span>
-            </div>
-            <div className="tooltip-row">
-              <span className="key key-form" />
-              <strong>{signed(day.form)}</strong> <span className="muted">form</span>
-            </div>
+            <TooltipHeader week={week} when={`end of week (${formatDate(day.date)})`} />
+            <TooltipRow keyClass="key-fitness" value={Math.round(day.fitness)} label="fitness (42d)" />
+            <TooltipRow keyClass="key-fatigue" value={Math.round(day.fatigue)} label="fatigue (7d)" />
+            <TooltipRow keyClass="key-form" value={signed(day.form)} label="form" />
           </>
         )
       }}
       describe={(week) => {
         const day = endOfWeek(week.number - 1)
-        return `${week.label}${week.phase ? ` (${week.phase})` : ''}: end of week fitness ${Math.round(day.fitness)}, fatigue ${Math.round(day.fatigue)}, form ${signed(day.form)}`
+        return `${weekTitle(week)}: end of week fitness ${Math.round(day.fitness)}, fatigue ${Math.round(day.fatigue)}, form ${signed(day.form)}`
       }}
     />
   )

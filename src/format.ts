@@ -43,3 +43,8 @@ export function formatDuration(range: Range): string {
 export function weekAnchor(week: Week): string {
   return `week-${week.number}`
 }
+
+/** `Week 3 (Endurance)`, or `Week 3` without a phase: how a week is named in chart descriptions. */
+export function weekTitle(week: Week): string {
+  return week.phase ? `${week.label} (${week.phase})` : week.label
+}

@@ -1,4 +1,4 @@
-import { formatDate, formatKm } from '../format'
+import { formatDate, formatKm, weekTitle } from '../format'
 import { midpoint, type Intensity, type Range } from '../plan/activity'
 import type { Paces } from '../plan/duration'
 import type { Plan, Week } from '../plan/model'
@@ -6,6 +6,7 @@ import { phaseGroups } from '../plan/phases'
 import { volumeByIntensity } from '../plan/volume'
 import { INTENSITIES, INTENSITY_ORDER } from './intensities'
 import { EasyShare } from './PlanView'
+import { TooltipHeader, TooltipRow } from './Tooltip'
 import { ColumnChart, type ColumnLayout, type YScale } from './ColumnChart'
 import './VolumeByIntensityChart.css'
 
@@ -44,26 +45,23 @@ export function VolumeByIntensityChart({ plan, paces }: { plan: Plan; paces: Pac
       renderColumn={(week, y, layout) => <Stack segments={stackedVolume(week, paces)} y={y} layout={layout} />}
       renderTooltip={(week) => (
         <>
-          <div className="muted">
-            {week.label} · {formatDate(week.start)}
-            {week.phase && ` · ${week.phase}`}
-          </div>
+          <TooltipHeader week={week} when={formatDate(week.start)} />
           {stackedVolume(week, paces)
             .reverse()
             .map(([intensity, range]) => (
-              <div key={intensity} className="tooltip-row">
-                <span className="key" style={{ background: INTENSITIES[intensity].color }} />
-                <strong>{formatKm(range)}</strong> <span className="muted">{INTENSITIES[intensity].label}</span>
-              </div>
+              <TooltipRow
+                key={intensity}
+                keyColor={INTENSITIES[intensity].color}
+                value={formatKm(range)}
+                label={INTENSITIES[intensity].label}
+              />
             ))}
-          <div className="tooltip-total">
-            <strong>{formatKm(week.totalKm)}</strong> <span className="muted">total</span>
-          </div>
+          <TooltipRow total value={formatKm(week.totalKm)} label="total" />
           <EasyShare week={week} paces={paces} />
         </>
       )}
       describe={(week) =>
-        `${week.label}${week.phase ? ` (${week.phase})` : ''}: ${stackedVolume(week, paces)
+        `${weekTitle(week)}: ${stackedVolume(week, paces)
           .map(([intensity, range]) => `${INTENSITIES[intensity].label} ${formatKm(range)}`)
           .join(', ') || 'no running'}`
       }
