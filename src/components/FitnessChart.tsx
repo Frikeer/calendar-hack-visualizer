@@ -79,11 +79,11 @@ export function FitnessChart({ plan, paces, weights }: Props) {
             </div>
             <div className="tooltip-row">
               <span className="key key-fitness" />
-              <strong>{Math.round(day.fitness)}</strong> <span className="muted">fitness</span>
+              <strong>{Math.round(day.fitness)}</strong> <span className="muted">fitness (42d)</span>
             </div>
             <div className="tooltip-row">
               <span className="key key-fatigue" />
-              <strong>{Math.round(day.fatigue)}</strong> <span className="muted">fatigue</span>
+              <strong>{Math.round(day.fatigue)}</strong> <span className="muted">fatigue (7d)</span>
             </div>
             <div className="tooltip-row">
               <span className="key key-form" />

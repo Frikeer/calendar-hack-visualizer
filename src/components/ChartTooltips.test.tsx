@@ -39,6 +39,8 @@ it('keys the Load & distance tooltip like its legend, leaving time unkeyed', asy
 it('keys the Fitness & form tooltip like its legend', async () => {
   const tooltip = await tooltipOf(<FitnessChart plan={plan} paces={DEFAULT_PACES} weights={DEFAULT_LOAD_WEIGHTS} />)
   expect(rowKeys(tooltip)).toEqual(['key-fitness', 'key-fatigue', 'key-form'])
+  expect(tooltip.textContent).toContain('fitness (42d)')
+  expect(tooltip.textContent).toContain('fatigue (7d)')
 })
 
 it('keeps the Volume by intensity tooltip keyed per intensity', async () => {
