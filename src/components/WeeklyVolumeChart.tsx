@@ -1,12 +1,13 @@
 import { useId } from 'react'
-import { formatDate, formatDuration, formatKm } from '../format'
+import { formatDate, formatDuration, formatKm, weekTitle } from '../format'
 import type { Range } from '../plan/activity'
 import { weekDuration, type Paces } from '../plan/duration'
 import type { Plan } from '../plan/model'
 import { phaseGroups } from '../plan/phases'
 import { weekLoad, type LoadWeights } from '../plan/trainingLoad'
-import { midpoint } from '../plan/volume'
+import { midpoint } from '../plan/activity'
 import { ColumnChart, type YScale } from './ColumnChart'
+import { TooltipHeader, TooltipRow } from './Tooltip'
 import './WeeklyVolumeChart.css'
 
 function formatLoad(range: Range): string {
@@ -65,23 +66,15 @@ export function WeeklyVolumeChart({ plan, paces, weights }: Props) {
       renderOverlay={(xs, y, active) => <DistanceLine xs={xs} values={distances} y={y} active={active} />}
       renderTooltip={(week) => (
         <>
-          <div className="muted">
-            {week.label} · {formatDate(week.start)}
-            {week.phase && ` · ${week.phase}`}
-          </div>
-          <div>
-            <strong>{formatLoad(loads[week.number - 1])}</strong> <span className="muted">load</span>
-          </div>
-          <div>
-            <strong>{formatKm(week.totalKm)}</strong> <span className="muted">distance</span>
-          </div>
-          <div>
-            <strong>{formatDuration(weekDuration(week, paces))}</strong> <span className="muted">estimated time</span>
-          </div>
+          <TooltipHeader week={week} when={formatDate(week.start)} />
+          <TooltipRow keyClass="key-min" value={formatLoad(loads[week.number - 1])} label="load" />
+          <TooltipRow keyClass="key-distance" value={formatKm(week.totalKm)} label="distance" />
+          {/* Not drawn in the chart, so no key. */}
+          <TooltipRow total value={formatDuration(weekDuration(week, paces))} label="estimated time" />
         </>
       )}
       describe={(week) =>
-        `${week.label}${week.phase ? ` (${week.phase})` : ''}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(week.totalKm)}`
+        `${weekTitle(week)}: load ${formatLoad(loads[week.number - 1])}, distance ${formatKm(week.totalKm)}`
       }
     />
   )

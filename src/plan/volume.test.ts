@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import examplePlan from '../../example/plan.ics?raw'
 import type { Paces } from './duration'
 import { loadPlan } from './load'
-import { midpoint, volumeByIntensity } from './volume'
+import { midpoint } from './activity'
+import { volumeByIntensity } from './volume'
 
 // Threshold at 4:00/km so 20-25 minutes at LT pace is exactly 5-6.25 km.
 const PACES: Paces = { easy: 360, endurance: 330, 'marathon-pace': 300, threshold: 240, speed: 240, race: 255 }

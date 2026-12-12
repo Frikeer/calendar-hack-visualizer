@@ -56,4 +56,8 @@ describe('PlanView', () => {
     expect(html.match(/class="activity-time"/g)).toHaveLength(87)
     expect(html.match(/class="week-time"/g)).toHaveLength(18)
   })
+
+  it('shows the share of each week spent easy', () => {
+    expect(html.match(/<div class="week-easy muted">\d+% easy<\/div>/g)).toHaveLength(18)
+  })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import examplePlan from '../../example/plan.ics?raw'
 import { classifyActivity, intensityOf, parseDistance } from './activity'
-import { activityDuration, weekDuration, type Paces } from './duration'
+import { activityDuration, weekDuration, weekEasyShare, type Paces } from './duration'
 import { loadPlan } from './load'
 import type { Activity } from './model'
 
@@ -58,5 +58,20 @@ describe('weekDuration', () => {
     const sum = week1.days.reduce((acc, d) => acc + (d ? activityDuration(d, PACES)?.min ?? 0 : 0), 0)
     expect(total.min).toBeCloseTo(sum)
     expect(total.min).toBeLessThan(total.max)
+  })
+})
+
+describe('weekEasyShare', () => {
+  it('is the share of time at easy and endurance intensity', () => {
+    const [week1] = loadPlan(examplePlan).weeks
+    const share = weekEasyShare(week1, PACES)!
+    // Week 1's only quality is 20-25 minutes at LT pace out of about 4.5-5 hours.
+    expect(share).toBeGreaterThan(0.9)
+    expect(share).toBeLessThan(1)
+  })
+
+  it('is undefined for a week without running', () => {
+    const [week1] = loadPlan(examplePlan).weeks
+    expect(weekEasyShare({ ...week1, days: Array(7).fill(undefined) }, PACES)).toBeUndefined()
   })
 })

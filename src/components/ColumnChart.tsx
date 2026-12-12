@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { Week } from '../plan/model'
 import type { PhaseGroup } from '../plan/phases'
 import './ColumnChart.css'
@@ -18,6 +18,8 @@ const SECONDARY_AXIS_WIDTH = 64
 // Height of the strip of group labels above the plot, and the approximate width of one label character.
 const GROUP_STRIP_HEIGHT = 30
 const GROUP_CHAR_WIDTH = 9
+// Gap in px between the cursor and the tooltip.
+const TOOLTIP_GAP = 14
 
 /** Maps a value to an SVG y coordinate. */
 export type YScale = (value: number) => number
@@ -29,7 +31,7 @@ export interface ColumnLayout {
   width: number
 }
 
-/** A second value axis on the right, for a series overlaid on the columns. */
+/** A second value axis on the right, for a series overlaid on the columns. Assumes the chart starts at 0. */
 export interface SecondaryAxis {
   maxValue: number
   formatTick: (value: number) => string
@@ -43,12 +45,17 @@ interface Props {
   weeks: Week[]
   /** Largest value to plot; the axis rounds up to the next tick. */
   maxValue: number
+  /** Smallest value to plot, when the chart goes below zero (e.g. form); the axis rounds down to a tick. */
+  minValue?: number
   formatTick?: (value: number) => string
   secondaryAxis?: SecondaryAxis
-  /** Draws a week's marks in its column, over a faint track that runs to the top of the axis. */
-  renderColumn: (week: Week, y: YScale, layout: ColumnLayout) => ReactNode
-  /** Draws a series across all weeks over the columns, on the secondary scale when there is one. */
-  renderOverlay?: (xs: number[], y: YScale, active: number | undefined) => ReactNode
+  /** Draws a week's marks in its column, over a faint track that runs the height of the axis. No columns when omitted. */
+  renderColumn?: (week: Week, y: YScale, layout: ColumnLayout) => ReactNode
+  /**
+   * Draws a series across all weeks over the columns, on the secondary scale when there is one.
+   * `xs` are the week centres and `band` each week's width, for placing daily points.
+   */
+  renderOverlay?: (xs: number[], y: YScale, active: number | undefined, band: number) => ReactNode
   /** Like `renderOverlay`, but drawn behind the columns. */
   renderUnderlay?: (xs: number[], y: YScale) => ReactNode
   /** Labelled runs of weeks drawn as a strip above the plot, with every other run shaded. */
@@ -69,6 +76,7 @@ export function ColumnChart({
   ariaLabel,
   weeks,
   maxValue,
+  minValue = 0,
   formatTick = String,
   secondaryAxis,
   renderColumn,
@@ -79,6 +87,10 @@ export function ColumnChart({
   describe,
 }: Props) {
   const [active, setActive] = useState<number>()
+  const plotRef = useRef<HTMLDivElement>(null)
+  const tooltipRef = useRef<HTMLDivElement>(null)
+  // The cursor in px within the plot; unset when a week was reached with the keyboard.
+  const pointerRef = useRef<{ x: number; y: number }>(undefined)
 
   const stripHeight = groups?.length ? GROUP_STRIP_HEIGHT : 0
   const height = HEIGHT + stripHeight
@@ -87,11 +99,12 @@ export function ColumnChart({
     top: MARGIN.top + stripHeight,
     right: MARGIN.right + SECONDARY_AXIS_WIDTH,
   }
-  // Two round steps up to the largest value, e.g. 0 / 50 / 100.
-  const step = roundUp(maxValue / 2)
-  const steps = Math.max(1, Math.ceil(maxValue / step))
-  const top = steps * step
-  const ticks = Array.from({ length: steps + 1 }, (_, i) => i * step)
+  // Two round steps up to the larger of the top and bottom values, e.g. 0 / 50 / 100, or -80 / 0 / 80 / 160.
+  const step = roundUp(Math.max(maxValue, -minValue) / 2)
+  const bottom = Math.floor(minValue / step) * step
+  const top = Math.max(bottom + step, Math.ceil(maxValue / step) * step)
+  const steps = Math.round((top - bottom) / step)
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => bottom + i * step)
   // The secondary axis uses the same number of steps so both share tick positions.
   const step2 = secondaryAxis ? roundUp(secondaryAxis.maxValue / steps) : 1
   const top2 = steps * step2
@@ -100,11 +113,40 @@ export function ColumnChart({
   const plotHeight = height - margin.top - margin.bottom
   const band = plotWidth / weeks.length
   const x = (i: number) => margin.left + band * (i + 0.5)
-  const y: YScale = (value) => margin.top + plotHeight * (1 - value / top)
+  const y: YScale = (value) => margin.top + (plotHeight * (top - value)) / (top - bottom)
   const y2: YScale = (value) => margin.top + plotHeight * (1 - value / top2)
   const xs = weeks.map((_, i) => x(i))
   const columnWidth = band * COLUMN_SHARE
   const seriesY = secondaryAxis ? y2 : y
+
+  /**
+   * Places the tooltip to the right of the cursor, or to its left when it would run past the right
+   * edge, vertically centred on the cursor and kept inside the plot. Without a cursor (keyboard
+   * focus) it sits just right of the focused week, halfway up.
+   */
+  function placeTooltip() {
+    const plot = plotRef.current
+    const tooltip = tooltipRef.current
+    if (!plot || !tooltip || active === undefined) return
+    const width = plot.clientWidth
+    const height = plot.clientHeight
+    const anchor = pointerRef.current ?? { x: ((x(active) + band / 2) / WIDTH) * width, y: height / 2 }
+    const right = anchor.x + TOOLTIP_GAP
+    const left = right + tooltip.offsetWidth > width ? anchor.x - TOOLTIP_GAP - tooltip.offsetWidth : right
+    const top = Math.min(Math.max(anchor.y - tooltip.offsetHeight / 2, 0), height - tooltip.offsetHeight)
+    tooltip.style.left = `${Math.max(0, left)}px`
+    tooltip.style.top = `${Math.max(0, top)}px`
+  }
+  // Runs after every render, so a newly shown tooltip is placed before it's painted.
+  useLayoutEffect(placeTooltip)
+
+  function trackPointer(event: PointerEvent, week: number) {
+    const bounds = plotRef.current!.getBoundingClientRect()
+    pointerRef.current = { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
+    // A new week re-renders (and places the tooltip); moving within a week only moves the tooltip.
+    if (week === active) placeTooltip()
+    else setActive(week)
+  }
 
   return (
     <figure className="column-chart">
@@ -112,7 +154,7 @@ export function ColumnChart({
         <span className="column-chart-title">{title}</span>
         <span className="chart-legend">{legend}</span>
       </figcaption>
-      <div className="column-chart-plot">
+      <div className="column-chart-plot" ref={plotRef}>
         <svg viewBox={`0 0 ${WIDTH} ${height}`} role="group" aria-label={ariaLabel}>
           {/* Every other group gets a shaded background, from its label down to the baseline. */}
           {groups?.map(
@@ -124,7 +166,7 @@ export function ColumnChart({
                   x={x(group.first) - band / 2}
                   y={MARGIN.top - 12}
                   width={(group.last - group.first + 1) * band}
-                  height={y(0) - MARGIN.top + 12}
+                  height={y(bottom) - MARGIN.top + 12}
                   rx={6}
                 />
               ),
@@ -163,27 +205,32 @@ export function ColumnChart({
               )}
             </g>
           ))}
-          <line className="axis" x1={margin.left - 6} x2={margin.left - 6} y1={y(top)} y2={y(0)} />
+          <line className="axis" x1={margin.left - 6} x2={margin.left - 6} y1={y(top)} y2={y(bottom)} />
           {secondaryAxis && (
-            <line className="axis" x1={WIDTH - margin.right + 6} x2={WIDTH - margin.right + 6} y1={y(top)} y2={y(0)} />
+            <line className="axis" x1={WIDTH - margin.right + 6} x2={WIDTH - margin.right + 6} y1={y(top)} y2={y(bottom)} />
           )}
+          {bottom < 0 && <line className="zero-line" x1={margin.left} x2={WIDTH - margin.right} y1={y(0)} y2={y(0)} />}
           {renderUnderlay && <g className="underlay">{renderUnderlay(xs, seriesY)}</g>}
           {weeks.map((week, i) => (
             <g key={week.start} className={i === active ? 'week active' : 'week'}>
-              <rect
-                className="column-track"
-                x={x(i) - columnWidth / 2}
-                y={y(top)}
-                width={columnWidth}
-                height={y(0) - y(top)}
-              />
-              {renderColumn(week, y, { left: x(i) - columnWidth / 2, width: columnWidth })}
+              {renderColumn && (
+                <>
+                  <rect
+                    className="column-track"
+                    x={x(i) - columnWidth / 2}
+                    y={y(top)}
+                    width={columnWidth}
+                    height={y(bottom) - y(top)}
+                  />
+                  {renderColumn(week, y, { left: x(i) - columnWidth / 2, width: columnWidth })}
+                </>
+              )}
               <text className="axis-label" x={x(i)} y={height - 8} textAnchor="middle">
                 W{week.number}
               </text>
             </g>
           ))}
-          {renderOverlay && <g className="overlay">{renderOverlay(xs, seriesY, active)}</g>}
+          {renderOverlay && <g className="overlay">{renderOverlay(xs, seriesY, active, band)}</g>}
           {/* Hit areas last, so they sit above the overlay. Each links to its week in the calendar. */}
           {weeks.map((week, i) => (
             <a
@@ -191,9 +238,13 @@ export function ColumnChart({
               className="hit"
               href={`#${weekAnchor(week)}`}
               aria-label={describe(week)}
-              onPointerEnter={() => setActive(i)}
+              onPointerEnter={(event) => trackPointer(event, i)}
+              onPointerMove={(event) => trackPointer(event, i)}
               onPointerLeave={() => setActive(undefined)}
-              onFocus={() => setActive(i)}
+              onFocus={() => {
+                pointerRef.current = undefined
+                setActive(i)
+              }}
               onBlur={() => setActive(undefined)}
             >
               <rect x={x(i) - band / 2} y={margin.top} width={band} height={plotHeight} />
@@ -201,12 +252,7 @@ export function ColumnChart({
           ))}
         </svg>
         {active !== undefined && (
-          <div
-            className="chart-tooltip"
-            // Clamped so the tooltips of the first and last weeks stay on screen.
-            style={{ left: `clamp(90px, ${(x(active) / WIDTH) * 100}%, calc(100% - 90px))` }}
-            role="status"
-          >
+          <div className="chart-tooltip" ref={tooltipRef} role="status">
             {renderTooltip(weeks[active])}
           </div>
         )}

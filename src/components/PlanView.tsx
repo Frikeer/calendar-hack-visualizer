@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { addDays } from '../dates'
 import { formatDate, formatDuration, formatKm, formatWeekday, weekAnchor } from '../format'
-import { activityDuration, weekDuration, type Paces } from '../plan/duration'
+import { activityDuration, weekDuration, weekEasyShare, type Paces } from '../plan/duration'
 import { titleWithoutDistance } from '../plan/activity'
 import type { Activity, Plan, Week } from '../plan/model'
 import { phaseGroups, type PhaseGroup } from '../plan/phases'
@@ -87,6 +87,7 @@ function WeekRow({ week, paces }: { week: Week; paces: Paces }) {
         <div className="week-summary">
           <div className="week-km">{formatKm(week.totalKm)}</div>
           <div className="week-time">{formatDuration(weekDuration(week, paces))}</div>
+          <EasyShare week={week} paces={paces} />
         </div>
       </th>
       {week.days.map((activity, i) => (
@@ -96,6 +97,12 @@ function WeekRow({ week, paces }: { week: Week; paces: Paces }) {
       ))}
     </tr>
   )
+}
+
+/** `82% easy`: the share of the week's time at easy and endurance intensity. */
+export function EasyShare({ week, paces }: { week: Week; paces: Paces }) {
+  const share = weekEasyShare(week, paces)
+  return share === undefined ? null : <div className="week-easy muted">{Math.round(share * 100)}% easy</div>
 }
 
 function ActivityCell({ activity, paces }: { activity: Activity; paces: Paces }) {

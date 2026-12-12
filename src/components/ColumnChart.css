@@ -84,10 +84,10 @@
   stroke-width: 1;
 }
 
+/* Placed next to the cursor by ColumnChart's placeTooltip. */
 .chart-tooltip {
   position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+  z-index: 1;
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -113,4 +113,23 @@
 /* Grey background for every other group (`--phase-shade`, shared with the calendar). */
 .column-chart .group-shade {
   fill: var(--phase-shade);
+}
+
+/* The zero line on charts that go below zero, e.g. form. */
+.column-chart .zero-line {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+/* Tooltip rows keyed like the chart legend, and an unkeyed summary row below a divider. */
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-total {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
 }

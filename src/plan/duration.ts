@@ -1,4 +1,4 @@
-import { sumRanges, type Intensity, type Range } from './activity'
+import { midpoint, sumRanges, type Intensity, type Range } from './activity'
 import type { Activity, Week } from './model'
 import { workoutParts } from './segments'
 
@@ -62,4 +62,22 @@ export function activityDuration(activity: Activity, paces: Paces): Range | unde
 /** Total estimated duration of a week in minutes. */
 export function weekDuration(week: Week, paces: Paces): Range {
   return sumRanges(week.days.flatMap((activity) => (activity && activityDuration(activity, paces)) ?? []))
+}
+
+/**
+ * Share of a week's estimated time spent at low intensity (easy and endurance, plus unrecognised
+ * workouts, which run at easy pace), from the midpoint of each range. Undefined for a week without running.
+ */
+export function weekEasyShare(week: Week, paces: Paces): number | undefined {
+  let easy = 0
+  let total = 0
+  for (const activity of week.days) {
+    const minutes = activity && activityMinutes(activity, paces)
+    if (!minutes) continue
+    for (const [intensity, range] of Object.entries(minutes) as [Intensity, Range][]) {
+      total += midpoint(range)
+      if (intensity === 'easy' || intensity === 'endurance' || intensity === 'other') easy += midpoint(range)
+    }
+  }
+  return total > 0 ? easy / total : undefined
 }

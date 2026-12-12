@@ -21,7 +21,3 @@ export function volumeByIntensity(week: Week, paces: Paces): Partial<Record<Inte
   }
   return volume
 }
-
-export function midpoint(range: Range): number {
-  return (range.min + range.max) / 2
-}

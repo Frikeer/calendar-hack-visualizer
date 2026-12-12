@@ -11,6 +11,7 @@ describe('ChartSwitcher', () => {
     )
     expect(html).toContain('<button type="button" aria-pressed="false">Load &amp; distance</button>')
     expect(html).toContain('<button type="button" aria-pressed="true">Volume by intensity</button>')
+    expect(html).toContain('<button type="button" aria-pressed="false">Fitness &amp; form</button>')
     expect(html).toContain('<p>chart</p>')
   })
 })

@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import './ChartSwitcher.css'
 
 /** Which chart is shown at the top of the page. */
-export type ChartView = 'load' | 'intensity'
+export type ChartView = 'load' | 'intensity' | 'fitness'
 
 const VIEWS: { view: ChartView; label: string }[] = [
   { view: 'load', label: 'Load & distance' },
   { view: 'intensity', label: 'Volume by intensity' },
+  { view: 'fitness', label: 'Fitness & form' },
 ]
 
 interface Props {
